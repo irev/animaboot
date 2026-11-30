@@ -42,6 +42,10 @@ SECURE_BOOT=0
 DUAL=0
 SHOT=""
 SHOT_DELAY="${SHOT_DELAY:-8}"
+# When >0, keep grabbing frames until the PNG reaches this size (the menu has
+# drawn) or SHOT_TIMEOUT passes, instead of trusting a single fixed delay.
+SHOT_MIN_BYTES="${SHOT_MIN_BYTES:-0}"
+SHOT_TIMEOUT="${SHOT_TIMEOUT:-600}"
 KEY_DIR="$WORK_DIR/keys"
 SHIM_LOCK_GUID=605dab50-e046-4300-abb6-3dd810dd8b23
 
@@ -253,7 +257,8 @@ run_qemu() {
         local pid=$!
         local shot_status=0
 
-        python3 "$TEST_DIR/screendump.py" "$qmp" "$SHOT" "$SHOT_DELAY" || shot_status=$?
+        python3 "$TEST_DIR/screendump.py" "$qmp" "$SHOT" "$SHOT_DELAY" \
+            "$SHOT_MIN_BYTES" "$SHOT_TIMEOUT" || shot_status=$?
 
         kill "$pid" 2>/dev/null || true
         wait "$pid" 2>/dev/null || true

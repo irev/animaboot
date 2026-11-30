@@ -38,19 +38,16 @@ jobs:
 
       # No KVM on GitHub runners, so boot under TCG. A second disk carries only
       # \EFI\Microsoft\Boot\bootmgfw.efi, so a rendered menu proves autodetect
-      # reaches loaders on other ESPs. Delay is generous because TCG is slow.
+      # reaches loaders on other ESPs. The screenshot step keeps grabbing frames
+      # until the menu has drawn (PNG >= SHOT_MIN_BYTES) or SHOT_TIMEOUT passes,
+      # so it does not depend on a fixed, flaky boot time. It fails if the menu
+      # never renders.
       - name: Boot dual-ESP menu and screenshot
         env:
-          SHOT_DELAY: "90"
+          SHOT_DELAY: "20"
+          SHOT_MIN_BYTES: "20000"
+          SHOT_TIMEOUT: "600"
         run: tests/qemu/run.sh --no-kvm --dual --screenshot build/qemu/menu.png
-
-      - name: Check the menu rendered
-        run: |
-          test -f build/qemu/menu.png
-          size=$(stat -c%s build/qemu/menu.png)
-          echo "screenshot size: ${size} bytes"
-          # A blank/early frame compresses small; a drawn menu is much larger.
-          test "${size}" -gt 20000
 
       - name: Upload the menu screenshot
         if: always()
