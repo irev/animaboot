@@ -181,27 +181,27 @@ happens when something is missing, damaged or fails halfway. Update with
   entry yet, the lookup for it failed under `set -euo pipefail`. A second run
   worked, so only new installs of 0.1.3 and 0.1.4 were hit.
   Contributed by [@DrArzter](https://github.com/DrArzter) in
-  [#2](https://github.com/irev/animaboot/pull/2).
+  [#2](https://github.com/NarkAgni/aarambh/pull/2).
 - An EFI partition mounted root-only (`dmask=0077` or `umask=0077`, common on
   Arch and archinstall) was not found, so `scripts/install.sh` could not start.
   It is now also recognized by its partition type, which needs no root.
   Contributed by [@DrArzter](https://github.com/DrArzter) in
-  [#2](https://github.com/irev/animaboot/pull/2).
+  [#2](https://github.com/NarkAgni/aarambh/pull/2).
 - CachyOS was taken for Debian's initramfs-tools because `cachyos-hooks` ships
   an `update-initramfs` wrapper around `mkinitcpio`: the config edit failed,
   kernel updates no longer refreshed the menu and the Plymouth `HOOKS` hint was
   skipped. initramfs-tools now also needs `/etc/initramfs-tools`.
   Contributed by [@DrArzter](https://github.com/DrArzter) in
-  [#2](https://github.com/irev/animaboot/pull/2).
+  [#2](https://github.com/NarkAgni/aarambh/pull/2).
 
 ### Thanks
 
 - [Dipak Yadav (@dipakmdhrm)](https://github.com/dipakmdhrm) for the timer,
   systemd-boot and write-combining fixes in 0.1.4
-  ([#1](https://github.com/irev/animaboot/pull/1)).
+  ([#1](https://github.com/NarkAgni/aarambh/pull/1)).
 - [@DrArzter](https://github.com/DrArzter) for the install, EFI partition and
   CachyOS fixes in this release
-  ([#2](https://github.com/irev/animaboot/pull/2)).
+  ([#2](https://github.com/NarkAgni/aarambh/pull/2)).
 
 ## [0.1.4] - 2026-11-10
 
@@ -213,7 +213,7 @@ happens when something is missing, damaged or fails halfway. Update with
   frame took about 120 ms to show (2560x1600). On by default;
   `write_combining no` turns it off.
   Contributed by [Dipak Yadav (@dipakmdhrm)](https://github.com/dipakmdhrm) in
-  [#1](https://github.com/irev/animaboot/pull/1).
+  [#1](https://github.com/NarkAgni/aarambh/pull/1).
 - `\EFI\animaboot\wc.state` records the first attempt, so a boot that hung with
   write-combining turns it off on the next boot by itself.
 - `scripts/install.sh` turns write-combining off inside virtual machines other
@@ -231,11 +231,11 @@ happens when something is missing, damaged or fails halfway. Update with
   calibrated from CPUID leaf 0x15 or a UEFI timer event, and frame pacing no
   longer uses `Stall()`.
   Contributed by [Dipak Yadav (@dipakmdhrm)](https://github.com/dipakmdhrm) in
-  [#1](https://github.com/irev/animaboot/pull/1).
+  [#1](https://github.com/NarkAgni/aarambh/pull/1).
 - The one-time kernel choice never reached systemd-boot: the
   `LoaderEntryOneShot` variable was written with a mistyped vendor GUID.
   Contributed by [Dipak Yadav (@dipakmdhrm)](https://github.com/dipakmdhrm) in
-  [#1](https://github.com/irev/animaboot/pull/1).
+  [#1](https://github.com/NarkAgni/aarambh/pull/1).
 - The first restart after `make install` showed the plain restart splash
   instead of the chosen theme's: reinstalling the Plymouth theme dropped the
   restart and shutdown frames AnimaBoot drew for it. They are now copied back
@@ -344,12 +344,13 @@ First public release.
 - QEMU test runner (`make qemu THEME=... DEFAULT=...`) and automated hook tests
   (`make test`).
 
-[Unreleased]: https://github.com/irev/animaboot/compare/v0.1.7...HEAD
-[0.1.7]: https://github.com/irev/animaboot/compare/v0.1.6...v0.1.7
-[0.1.6]: https://github.com/irev/animaboot/compare/v0.1.5...v0.1.6
-[0.1.5]: https://github.com/irev/animaboot/compare/v0.1.4...v0.1.5
-[0.1.4]: https://github.com/irev/animaboot/compare/v0.1.3...v0.1.4
-[0.1.3]: https://github.com/irev/animaboot/compare/v0.1.2...v0.1.3
-[0.1.2]: https://github.com/irev/animaboot/compare/v0.1.1...v0.1.2
-[0.1.1]: https://github.com/irev/animaboot/compare/v0.1.0...v0.1.1
-[0.1.0]: https://github.com/irev/animaboot/releases/tag/v0.1.0
+[Unreleased]: https://github.com/irev/animaboot/compare/v1.0.0...HEAD
+[1.0.0]: https://github.com/irev/animaboot/releases/tag/v1.0.0
+[0.1.7]: https://github.com/NarkAgni/aarambh/compare/v0.1.6...v0.1.7
+[0.1.6]: https://github.com/NarkAgni/aarambh/compare/v0.1.5...v0.1.6
+[0.1.5]: https://github.com/NarkAgni/aarambh/compare/v0.1.4...v0.1.5
+[0.1.4]: https://github.com/NarkAgni/aarambh/compare/v0.1.3...v0.1.4
+[0.1.3]: https://github.com/NarkAgni/aarambh/compare/v0.1.2...v0.1.3
+[0.1.2]: https://github.com/NarkAgni/aarambh/compare/v0.1.1...v0.1.2
+[0.1.1]: https://github.com/NarkAgni/aarambh/compare/v0.1.0...v0.1.1
+[0.1.0]: https://github.com/NarkAgni/aarambh/releases/tag/v0.1.0
