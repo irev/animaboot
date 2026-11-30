@@ -15,13 +15,13 @@ the firmware logo and the login screen.
 
 - Works with any Linux distribution that boots in UEFI mode, with several of
   them side by side, and finds Windows on its own.
-- 13 themes, switched with one command.
+- 14 themes, switched with one command.
 - **Your current boot loader is kept.** GRUB or systemd-boot stays installed
   as the fallback, and one command removes AnimaBoot again.
 
 ## Themes
 
-13 built-in themes. Switch with `animaboot --theme <name>`; each has a matching
+14 built-in themes. Switch with `animaboot --theme <name>`; each has a matching
 boot, restart and shutdown splash.
 
 <table>
@@ -171,7 +171,7 @@ animaboot: installed to /boot/efi/EFI/animaboot
 
 ```sh
 ./scripts/install.sh --dry-run            # print every change, change nothing
-make themes                               # list the 13 themes
+make themes                               # list the 14 themes
 make install THEME=cinema DEFAULT=fedora  # install with a theme and a default OS
 make qemu THEME=hud                       # try a theme in a virtual machine first
 ```
@@ -386,7 +386,7 @@ any boot loader or kernel.
 - Firmware setup, Restart and Power Off entries
 - Matching Plymouth splash for a boot with no black screen
 - Every change is recorded and can be undone with `hooks/uninstall.sh`
-- 13 built-in themes, each with its own colors, switchable with one config line
+- 14 built-in themes, each with its own colors, switchable with one config line
 - Theme API: new looks are drawn on top of a shared core, widgets and theme kit
 
 </details>

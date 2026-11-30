@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- **Pulse** theme — AnimaBoot's signature look: a centered layout with a soft
+  halo and accent ring that breathe behind the selected entry's logo on a slow
+  sine, tinted with the entry's own accent colour. Set as the default theme.
+
 ## [1.0.0] - 2026-12-01
 
 AnimaBoot 1.0.0 — first release under the AnimaBoot name. A rebranded fork of
