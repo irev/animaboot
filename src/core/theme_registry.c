@@ -17,6 +17,7 @@ extern const Theme departures_theme;
 extern const Theme gallery_theme;
 extern const Theme pulse_theme;
 extern const Theme cyber_theme;
+extern const Theme console_theme;
 
 static const Theme *const themes[] = {
     &accordion_theme,
@@ -33,7 +34,8 @@ static const Theme *const themes[] = {
     &departures_theme,
     &gallery_theme,
     &pulse_theme,
-    &cyber_theme};
+    &cyber_theme,
+    &console_theme};
 
 const Theme *theme_registry_find(const char *name)
 {

@@ -9,6 +9,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- **Console** theme — a "SYSTEM BOOT MANAGER": a header with a version string
+  and a status badge, a circuit backdrop, corner telemetry graphs, and every OS
+  as a neon carousel panel with a circuit-decorated logo, kernel line and status
+  bars. Works for any number of entries.
 - **Cyber** theme — a cyberpunk / ROG console: a neon perspective grid and
   scanlines, the selected OS inside a double hexagon with rotating arcs, its
   name rendered with a chromatic glitch. ROG red neon, cyan HUD chrome.

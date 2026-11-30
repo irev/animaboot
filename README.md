@@ -19,13 +19,13 @@ the firmware logo and the login screen.
 
 - Works with any Linux distribution that boots in UEFI mode, with several of
   them side by side, and finds Windows on its own.
-- 15 themes, switched with one command.
+- 16 themes, switched with one command.
 - **Your current boot loader is kept.** GRUB or systemd-boot stays installed
   as the fallback, and one command removes AnimaBoot again.
 
 ## Themes
 
-15 built-in themes. Switch with `animaboot --theme <name>`; each has a matching
+16 built-in themes. Switch with `animaboot --theme <name>`; each has a matching
 boot, restart and shutdown splash.
 
 <table>
@@ -175,7 +175,7 @@ animaboot: installed to /boot/efi/EFI/animaboot
 
 ```sh
 ./scripts/install.sh --dry-run            # print every change, change nothing
-make themes                               # list the 15 themes
+make themes                               # list the 16 themes
 make install THEME=cinema DEFAULT=fedora  # install with a theme and a default OS
 make qemu THEME=hud                       # try a theme in a virtual machine first
 ```
@@ -390,7 +390,7 @@ any boot loader or kernel.
 - Firmware setup, Restart and Power Off entries
 - Matching Plymouth splash for a boot with no black screen
 - Every change is recorded and can be undone with `hooks/uninstall.sh`
-- 15 built-in themes, each with its own colors, switchable with one config line
+- 16 built-in themes, each with its own colors, switchable with one config line
 - Theme API: new looks are drawn on top of a shared core, widgets and theme kit
 
 </details>
@@ -1238,6 +1238,7 @@ list and has its own launch splash and matching Plymouth splash.
 |---|---|---|---|
 | <img src="docs/screenshots/pulse.png" width="280" alt="Pulse"> | `pulse` | **Pulse**: Default. A soft halo and accent ring breathe behind each OS's logo in its own colour | Left / Right |
 | <img src="docs/screenshots/cyber.png" width="280" alt="Cyber"> | `cyber` | **Cyber**: Cyberpunk / ROG console — neon perspective grid, a double hexagon with rotating arcs, and the OS name with a chromatic glitch | Up / Down |
+| <img src="docs/screenshots/console.png" width="280" alt="Console"> | `console` | **Console**: A "SYSTEM BOOT MANAGER" — every OS a neon panel in a carousel with a circuit-decorated logo, a kernel line, telemetry graphs and status bars | Left / Right |
 | <img src="docs/screenshots/accordion.jpg" width="280" alt="Accordion"> | `accordion` | **Accordion**: Panels expand and collapse, each OS in its own wallpaper | Left / Right |
 | <img src="docs/screenshots/minimal.jpg" width="280" alt="Minimal"> | `minimal` | **Minimal**: Small example theme for theme authors | Left / Right |
 | <img src="docs/screenshots/glass-sidebar.jpg" width="280" alt="Glass Sidebar"> | `glass-sidebar` | **Glass Sidebar**: Frosted list on the left, ice cyan on deep blue | Up / Down |
