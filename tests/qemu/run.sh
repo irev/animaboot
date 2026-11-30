@@ -221,7 +221,7 @@ run_qemu() {
     local code="$OVMF_DIR/OVMF_CODE_4M.fd"
     local machine=q35
     local secure=()
-    local extra=()
+    local disks=()
 
     cp "$OVMF_DIR/OVMF_VARS_4M.fd" "$VARS"
 
@@ -234,8 +234,16 @@ run_qemu() {
             --add-mok "$SHIM_LOCK_GUID" "$KEY_DIR/test.crt" >/dev/null
     fi
 
+    # bootindex pins the order: AnimaBoot's disk boots first. Without it the
+    # firmware may boot the second disk's \EFI\Microsoft\Boot\bootmgfw.efi
+    # (only present with --dual) instead of AnimaBoot, which then never draws.
+    # Each disk needs its own AHCI port (one unit per bus on q35).
+    disks=(-device ahci,id=ahci
+           -drive if=none,id=esp0,format=raw,file="$IMAGE"
+           -device ide-hd,drive=esp0,bus=ahci.0,bootindex=1)
     if [ "$DUAL" = 1 ]; then
-        extra+=(-drive format=raw,file="$WIN_IMAGE")
+        disks+=(-drive if=none,id=esp1,format=raw,file="$WIN_IMAGE"
+                -device ide-hd,drive=esp1,bus=ahci.1,bootindex=2)
     fi
 
     # Headless: boot, grab one frame of the rendered menu, quit. No window.
@@ -249,8 +257,7 @@ run_qemu() {
             -m 1024 \
             -drive if=pflash,format=raw,readonly=on,file="$code" \
             -drive if=pflash,format=raw,file="$VARS" \
-            -drive format=raw,file="$IMAGE" \
-            "${extra[@]}" \
+            "${disks[@]}" \
             -net none \
             -display none \
             -qmp "unix:$qmp,server,nowait" &
@@ -271,8 +278,7 @@ run_qemu() {
         -m 1024 \
         -drive if=pflash,format=raw,readonly=on,file="$code" \
         -drive if=pflash,format=raw,file="$VARS" \
-        -drive format=raw,file="$IMAGE" \
-        "${extra[@]}" \
+        "${disks[@]}" \
         -net none \
         ${QEMU_DISPLAY:--display gtk}
 }
