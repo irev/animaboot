@@ -77,6 +77,9 @@ $(BUILD_DIR)/obj/%.o: %.c | $(STB_HEADERS)
 
 $(BUILD_DIR)/obj/src/sbat.o: CHANGELOG.md
 
+# stb is vendored single-header code we do not maintain; do not warn on it.
+$(BUILD_DIR)/obj/$(STB_DIR)/stb_impl.o: CFLAGS += -w
+
 $(BUILD_DIR)/animaboot.so: $(OBJECTS)
 	$(LD) $(LDFLAGS) $(CRT0) $(OBJECTS) -o $@ -lefi -lgnuefi
 	@if [ -n "$$(nm -u $@)" ]; then \
