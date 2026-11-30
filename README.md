@@ -10,7 +10,7 @@ the firmware logo and the login screen.
 > **AnimaBoot** is a fork of [Aarambh](https://github.com/NarkAgni/aarambh) by NarkAgni, used and distributed under the GPL-3.0 license.
 
 <p align="center">
-<img src="docs/screenshots/pulse.png" alt="AnimaBoot with the Pulse theme (default)" width="900">
+<img src="docs/screenshots/cyberpunk-hud.png" alt="Cyberpunk HUD (Clean Futuristic Sci-Fi Glassmorphism) preview" width="900">
 </p>
 
 <p align="center">
@@ -19,16 +19,30 @@ the firmware logo and the login screen.
 
 - Works with any Linux distribution that boots in UEFI mode, with several of
   them side by side, and finds Windows on its own.
-- 16 themes, switched with one command.
+- 17 themes, switched with one command.
 - **Your current boot loader is kept.** GRUB or systemd-boot stays installed
   as the fallback, and one command removes AnimaBoot again.
 
 ## Themes
 
-16 built-in themes. Switch with `animaboot --theme <name>`; each has a matching
+17 built-in themes. Switch with `animaboot --theme <name>`; each has a matching
 boot, restart and shutdown splash.
 
 <table>
+<tr>
+<td align="center" width="33%">
+<img src="docs/screenshots/pulse.png" alt="Pulse theme"><br>
+<b>Pulse</b>
+</td>
+<td align="center" width="33%">
+<img src="docs/screenshots/cyber.png" alt="Cyber theme"><br>
+<b>Cyber</b>
+</td>
+<td align="center" width="33%">
+<img src="docs/screenshots/console.png" alt="Console theme"><br>
+<b>Console</b>
+</td>
+</tr>
 <tr>
 <td align="center" width="33%">
 <img src="docs/screenshots/accordion.jpg" alt="Accordion theme"><br>
@@ -90,11 +104,32 @@ boot, restart and shutdown splash.
 <img src="docs/screenshots/gallery.jpg" alt="Gallery theme"><br>
 <b>Gallery</b>
 </td>
+<td align="center" width="33%">
+<img src="docs/screenshots/cyberpunk-hud.png" alt="Cyberpunk HUD theme"><br>
+<b>Cyberpunk HUD</b>
+</td>
 </tr>
 </table>
 
 Each theme with a larger screenshot and its keys is listed under **Themes**
 in [Using AnimaBoot](#using-animaboot).
+
+### Cyberpunk HUD (rEFInd Theme)
+
+A **Clean Futuristic Sci-Fi (Glassmorphism)** theme for **rEFInd** generated from
+`assets/distros.conf` and `assets/logos/` via
+[`scripts/generate-refind-cyberpunk.py`](scripts/generate-refind-cyberpunk.py)
+([`themes/refind/cyberpunk-hud/theme.conf`](themes/refind/cyberpunk-hud/theme.conf)),
+featuring frosted-glass panels, 1px precision lines, and neon cards for all 26 OSes
+in this repository:
+
+<p align="center">
+<img src="docs/screenshots/cyberpunk-hud.png" alt="Cyberpunk HUD rEFInd theme preview" width="900">
+</p>
+
+<p align="center">
+<img src="docs/screenshots/cyberpunk-hud-distros.png" alt="Cyberpunk HUD all 26 repo OS glassmorphism logos" width="900">
+</p>
 
 **On this page**
 
@@ -1236,7 +1271,8 @@ list and has its own launch splash and matching Plymouth splash.
 
 | Screenshot | `theme` | Look | Switch OS |
 |---|---|---|---|
-| <img src="docs/screenshots/pulse.png" width="280" alt="Pulse"> | `pulse` | **Pulse**: Default. A soft halo and accent ring breathe behind each OS's logo in its own colour | Left / Right |
+| <img src="docs/screenshots/cyberpunk-hud.png" width="280" alt="Cyberpunk HUD"> | `cyberpunk-hud` | **Cyberpunk HUD**: Default. Clean Futuristic Sci-Fi glassmorphism — frosted-glass OS cards, 1px precision reticle lines, and subtle dual-zone neon glow on `#0a0f18` | Left / Right |
+| <img src="docs/screenshots/pulse.png" width="280" alt="Pulse"> | `pulse` | **Pulse**: A soft halo and accent ring breathe behind each OS's logo in its own colour | Left / Right |
 | <img src="docs/screenshots/cyber.png" width="280" alt="Cyber"> | `cyber` | **Cyber**: Cyberpunk / ROG console — neon perspective grid, a double hexagon with rotating arcs, and the OS name with a chromatic glitch | Up / Down |
 | <img src="docs/screenshots/console.png" width="280" alt="Console"> | `console` | **Console**: A "SYSTEM BOOT MANAGER" — every OS a neon panel in a carousel with a circuit-decorated logo, a kernel line, telemetry graphs and status bars | Left / Right |
 | <img src="docs/screenshots/accordion.jpg" width="280" alt="Accordion"> | `accordion` | **Accordion**: Panels expand and collapse, each OS in its own wallpaper | Left / Right |
