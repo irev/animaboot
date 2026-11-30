@@ -1,5 +1,7 @@
 # AnimaBoot
 
+[![License: GPL v3](https://img.shields.io/badge/License-GPLv3-blue.svg)](LICENSE) [![Release](https://img.shields.io/github/v/release/irev/animaboot)](https://github.com/irev/animaboot/releases/latest)
+
 **AnimaBoot** (from Latin *anima* — "the breath of life") is a graphical boot menu for Linux PCs.
 It replaces the GRUB or systemd-boot menu with animated, full-screen panels and
 hands over to a matching boot splash, so the screen never goes black between
