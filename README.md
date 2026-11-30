@@ -10,6 +10,10 @@ the firmware logo and the login screen.
 > **AnimaBoot** is a fork of [Aarambh](https://github.com/NarkAgni/aarambh) by NarkAgni, used and distributed under the GPL-3.0 license.
 
 <p align="center">
+<img src="docs/screenshots/pulse.png" alt="AnimaBoot with the Pulse theme (default)" width="900">
+</p>
+
+<p align="center">
 <img src="docs/screenshots/accordion.jpg" alt="AnimaBoot with the Accordion theme" width="900">
 </p>
 
@@ -1232,7 +1236,8 @@ list and has its own launch splash and matching Plymouth splash.
 
 | Screenshot | `theme` | Look | Switch OS |
 |---|---|---|---|
-| <img src="docs/screenshots/accordion.jpg" width="280" alt="Accordion"> | `accordion` | **Accordion**: Default. Panels expand and collapse, each OS in its own wallpaper | Left / Right |
+| <img src="docs/screenshots/pulse.png" width="280" alt="Pulse"> | `pulse` | **Pulse**: Default. A soft halo and accent ring breathe behind each OS's logo in its own colour | Left / Right |
+| <img src="docs/screenshots/accordion.jpg" width="280" alt="Accordion"> | `accordion` | **Accordion**: Panels expand and collapse, each OS in its own wallpaper | Left / Right |
 | <img src="docs/screenshots/minimal.jpg" width="280" alt="Minimal"> | `minimal` | **Minimal**: Small example theme for theme authors | Left / Right |
 | <img src="docs/screenshots/glass-sidebar.jpg" width="280" alt="Glass Sidebar"> | `glass-sidebar` | **Glass Sidebar**: Frosted list on the left, ice cyan on deep blue | Up / Down |
 | <img src="docs/screenshots/editorial.jpg" width="280" alt="Editorial"> | `editorial` | **Editorial**: Light theme: magazine layout, ink and vermilion on cream paper | Up / Down |
