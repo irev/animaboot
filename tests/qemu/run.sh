@@ -24,7 +24,7 @@ VARS="$WORK_DIR/vars.fd"
 OVMF_DIR="${OVMF_DIR:-/usr/share/OVMF}"
 ESP_DIR="::/EFI/animaboot"
 CONFIG="$WORK_DIR/animaboot.conf"
-THEMES="accordion minimal glass-sidebar editorial editorial-dark cinema honeycomb constellation picker-wheel dial hud departures gallery"
+THEMES="accordion minimal glass-sidebar editorial editorial-dark cinema honeycomb constellation picker-wheel dial hud departures gallery pulse"
 
 export MTOOLS_SKIP_CHECK=1
 
