@@ -62,7 +62,7 @@ static int resolve_target(Entry *entry, const char *target)
     entry->action = ENTRY_ACTION_EFI;
     fs_make_path(entry->loader, LOADER_PATH_MAX, target);
 
-    if (!fs_exists(entry->loader)) {
+    if (!fs_exists_on(entry->device, entry->loader)) {
         return 0;
     }
 
@@ -71,6 +71,11 @@ static int resolve_target(Entry *entry, const char *target)
 }
 
 void entries_add(EntryList *list, char **fields, int field_count)
+{
+    entries_add_on(list, fields, field_count, NULL);
+}
+
+void entries_add_on(EntryList *list, char **fields, int field_count, EFI_HANDLE device)
 {
     Entry *entry;
 
@@ -84,6 +89,7 @@ void entries_add(EntryList *list, char **fields, int field_count)
 
     entry = &list->items[list->count];
     mem_set(entry, 0, sizeof(*entry));
+    entry->device = device;
 
     str_copy(entry->title, fields[0], sizeof(entry->title));
     str_copy(entry->logo_name, optional_field(fields, field_count, 2), sizeof(entry->logo_name));
@@ -172,6 +178,23 @@ int entries_uses_directory(const EntryList *list, const char *directory)
         const Entry *entry = &list->items[i];
 
         if (entry_is_system(entry) && loader_in_directory(entry->loader, directory)) {
+            return 1;
+        }
+    }
+
+    return 0;
+}
+
+int entries_uses_key(const EntryList *list, const char *key)
+{
+    int i;
+
+    if (str_is_empty(key)) {
+        return 0;
+    }
+
+    for (i = 0; i < list->count; i++) {
+        if (str_equal(list->items[i].key, key)) {
             return 1;
         }
     }

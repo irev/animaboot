@@ -80,12 +80,13 @@ run() {
         navigation) unit navigation $LIBRARY src/core/navigation.c src/core/tween.c src/core/entry.c src/ui/easing.c ;;
         launcher) unit launcher $LIBRARY src/boot/launcher.c src/boot/next_boot.c src/core/entry.c ;;
         fs) unit fs $LIBRARY src/efi/fs.c ;;
+        fs_volumes) unit fs_volumes $LIBRARY src/efi/fs.c ;;
         config) unit config $LIBRARY src/core/config.c src/core/navigation.c src/core/tween.c src/core/entry.c src/ui/easing.c ;;
         *) echo "unknown test: $1"; FAILURES=$((FAILURES + 1)) ;;
     esac
 }
 
-for name in ${*:-font font_structure text assets kernels navigation launcher fs config}; do
+for name in ${*:-font font_structure text assets kernels navigation launcher fs fs_volumes config}; do
     run "$name"
 done
 

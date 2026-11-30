@@ -66,5 +66,5 @@ LaunchError launcher_run(const Entry *entry, int kernel, const char *cmdline,
         return LAUNCH_CHOICE_NOT_SAVED;
     }
 
-    return launch_error(image_loader_start(entry->loader));
+    return launch_error(image_loader_start(entry->loader, entry->device));
 }

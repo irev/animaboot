@@ -4,8 +4,34 @@
 #include "lib/str.h"
 
 #define READ_CHUNK_SIZE 0x400000
+#define FS_MAX_VOLUMES 16
 
+typedef struct {
+    EFI_HANDLE device;
+    EFI_FILE_HANDLE root;
+} FsVolume;
+
+/* Index 0 is always the own ESP (the one fs_init opened). */
+static FsVolume volumes[FS_MAX_VOLUMES];
+static int volume_count;
 static EFI_FILE_HANDLE root;
+
+static EFI_FILE_HANDLE root_for(EFI_HANDLE device)
+{
+    int i;
+
+    if (device == NULL) {
+        return root;
+    }
+
+    for (i = 0; i < volume_count; i++) {
+        if (volumes[i].device == device) {
+            return volumes[i].root;
+        }
+    }
+
+    return NULL;
+}
 
 EFI_STATUS fs_init(EFI_HANDLE device)
 {
@@ -13,6 +39,10 @@ EFI_STATUS fs_init(EFI_HANDLE device)
     if (root == NULL) {
         return EFI_LOAD_ERROR;
     }
+
+    volumes[0].device = device;
+    volumes[0].root = root;
+    volume_count = 1;
     return EFI_SUCCESS;
 }
 
@@ -48,11 +78,16 @@ void fs_make_path(CHAR16 *output, int capacity, const char *name)
     output[length] = 0;
 }
 
-int fs_exists(const CHAR16 *path)
+int fs_exists_on(EFI_HANDLE device, const CHAR16 *path)
 {
+    EFI_FILE_HANDLE volume = root_for(device);
     EFI_FILE_HANDLE file;
 
-    if (root->Open(root, &file, (CHAR16 *)path, EFI_FILE_MODE_READ, 0) != EFI_SUCCESS) {
+    if (volume == NULL) {
+        return 0;
+    }
+
+    if (volume->Open(volume, &file, (CHAR16 *)path, EFI_FILE_MODE_READ, 0) != EFI_SUCCESS) {
         return 0;
     }
 
@@ -60,12 +95,18 @@ int fs_exists(const CHAR16 *path)
     return 1;
 }
 
-static EFI_FILE_HANDLE open_path(const CHAR16 *path, UINTN *size)
+int fs_exists(const CHAR16 *path)
+{
+    return fs_exists_on(NULL, path);
+}
+
+static EFI_FILE_HANDLE open_path_on(EFI_FILE_HANDLE volume, const CHAR16 *path, UINTN *size)
 {
     EFI_FILE_HANDLE file;
     EFI_FILE_INFO *info;
 
-    if (root->Open(root, &file, (CHAR16 *)path, EFI_FILE_MODE_READ, 0) != EFI_SUCCESS) {
+    if (volume == NULL
+        || volume->Open(volume, &file, (CHAR16 *)path, EFI_FILE_MODE_READ, 0) != EFI_SUCCESS) {
         return NULL;
     }
 
@@ -78,6 +119,11 @@ static EFI_FILE_HANDLE open_path(const CHAR16 *path, UINTN *size)
     *size = info->FileSize;
     FreePool(info);
     return file;
+}
+
+static EFI_FILE_HANDLE open_path(const CHAR16 *path, UINTN *size)
+{
+    return open_path_on(root, path, size);
 }
 
 static EFI_FILE_HANDLE open_for_read(const char *name, UINTN *size)
@@ -147,8 +193,13 @@ void *fs_read(const char *name, UINTN *size)
 
 void *fs_read_path(const CHAR16 *path, UINTN *size)
 {
+    return fs_read_path_on(NULL, path, size);
+}
+
+void *fs_read_path_on(EFI_HANDLE device, const CHAR16 *path, UINTN *size)
+{
     UINTN file_size = 0;
-    EFI_FILE_HANDLE file = open_path(path, &file_size);
+    EFI_FILE_HANDLE file = open_path_on(root_for(device), path, &file_size);
 
     return read_whole(file, file_size, size);
 }
@@ -287,10 +338,18 @@ int fs_write_data(const char *name, const void *data, UINTN size)
 
 void fs_list_directory(const CHAR16 *path, FsDirectoryCallback callback, void *context)
 {
+    fs_list_directory_on(NULL, path, callback, context);
+}
+
+void fs_list_directory_on(EFI_HANDLE device, const CHAR16 *path, FsDirectoryCallback callback,
+                          void *context)
+{
+    EFI_FILE_HANDLE volume = root_for(device);
     EFI_FILE_HANDLE directory;
     UINT8 buffer[DIRECTORY_INFO_SIZE];
 
-    if (root->Open(root, &directory, (CHAR16 *)path, EFI_FILE_MODE_READ, 0) != EFI_SUCCESS) {
+    if (volume == NULL
+        || volume->Open(volume, &directory, (CHAR16 *)path, EFI_FILE_MODE_READ, 0) != EFI_SUCCESS) {
         return;
     }
 
@@ -314,4 +373,42 @@ void fs_list_directory(const CHAR16 *path, FsDirectoryCallback callback, void *c
     }
 
     directory->Close(directory);
+}
+
+void fs_enumerate_volumes(FsVolumeCallback callback, void *context)
+{
+    EFI_GUID fs_guid = SIMPLE_FILE_SYSTEM_PROTOCOL;
+    EFI_HANDLE *handles = NULL;
+    UINTN count = 0;
+    UINTN i;
+
+    if (BS->LocateHandleBuffer(ByProtocol, &fs_guid, NULL, &count, &handles) != EFI_SUCCESS) {
+        return;
+    }
+
+    for (i = 0; i < count && volume_count < FS_MAX_VOLUMES; i++) {
+        EFI_SIMPLE_FILE_SYSTEM_PROTOCOL *filesystem;
+        EFI_FILE_HANDLE volume_root;
+
+        /* The own ESP is already volumes[0]; never scan or report it twice. */
+        if (handles[i] == volumes[0].device) {
+            continue;
+        }
+
+        if (BS->HandleProtocol(handles[i], &fs_guid, (void **)&filesystem) != EFI_SUCCESS) {
+            continue;
+        }
+
+        if (filesystem->OpenVolume(filesystem, &volume_root) != EFI_SUCCESS) {
+            continue;
+        }
+
+        volumes[volume_count].device = handles[i];
+        volumes[volume_count].root = volume_root;
+        volume_count++;
+
+        callback(handles[i], context);
+    }
+
+    FreePool(handles);
 }

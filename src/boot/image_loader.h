@@ -3,7 +3,8 @@
 
 #include <efi.h>
 
-EFI_STATUS image_loader_load(const CHAR16 *path, EFI_HANDLE *child);
-EFI_STATUS image_loader_start(const CHAR16 *path);
+/* `device` is the volume the loader lives on; NULL means the own ESP. */
+EFI_STATUS image_loader_load(const CHAR16 *path, EFI_HANDLE device, EFI_HANDLE *child);
+EFI_STATUS image_loader_start(const CHAR16 *path, EFI_HANDLE device);
 
 #endif

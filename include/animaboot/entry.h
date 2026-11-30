@@ -47,6 +47,9 @@ typedef struct {
     char background_name[128];
     char key[32];
     CHAR16 loader[256];
+    /* Volume the loader lives on; NULL means animaboot.efi's own ESP. Set for
+     * entries autodetected on a second ESP (e.g. Windows on another disk). */
+    EFI_HANDLE device;
     EntryAction action;
     UINT32 accent;
     Image logo;

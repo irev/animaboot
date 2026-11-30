@@ -13,6 +13,7 @@ typedef struct {
 
 typedef struct {
     EntryList *list;
+    EFI_HANDLE device;
 } ScanContext;
 
 static const KnownLoader known_loaders[] = {
@@ -99,7 +100,7 @@ static const KnownLoader *find_known(const char *directory)
     return NULL;
 }
 
-static int find_loader(const char *directory, char *loader, int capacity)
+static int find_loader(EFI_HANDLE device, const char *directory, char *loader, int capacity)
 {
     int count = (int)(sizeof(loader_candidates) / sizeof(loader_candidates[0]));
     int i;
@@ -113,7 +114,7 @@ static int find_loader(const char *directory, char *loader, int capacity)
         str_append(loader, loader_candidates[i], capacity);
 
         fs_make_path(path, FS_PATH_MAX, loader);
-        if (fs_exists(path)) {
+        if (fs_exists_on(device, path)) {
             return 1;
         }
     }
@@ -138,7 +139,8 @@ static void lowercase(char *output, const char *input, int capacity)
     output[i] = '\0';
 }
 
-static void add_detected(EntryList *list, const char *directory, const char *loader)
+static void add_detected(EntryList *list, EFI_HANDLE device, const char *directory,
+                         const char *loader)
 {
     const KnownLoader *known = find_known(directory);
     char title[NAME_MAX];
@@ -147,6 +149,7 @@ static void add_detected(EntryList *list, const char *directory, const char *loa
     char background[NAME_MAX + 24];
     char target[FS_PATH_MAX];
     char *fields[5];
+    int before = list->count;
 
     if (known != NULL) {
         str_copy(title, known->title, sizeof(title));
@@ -154,6 +157,11 @@ static void add_detected(EntryList *list, const char *directory, const char *loa
     } else {
         str_copy(title, directory, sizeof(title));
         lowercase(key, directory, sizeof(key));
+    }
+
+    /* The same OS can sit on more than one ESP; keep only the first found. */
+    if (entries_uses_key(list, key)) {
+        return;
     }
 
     str_copy(logo, "logos/", sizeof(logo));
@@ -172,9 +180,9 @@ static void add_detected(EntryList *list, const char *directory, const char *loa
     fields[3] = background;
     fields[4] = key;
 
-    entries_add(list, fields, 5);
+    entries_add_on(list, fields, 5, device);
 
-    if (list->count > 0) {
+    if (list->count > before) {
         list->items[list->count - 1].autodetected = 1;
     }
 }
@@ -199,17 +207,26 @@ static int scan_directory(const CHAR16 *name, int is_directory, void *context)
         return 1;
     }
 
-    if (find_loader(directory, loader, sizeof(loader))) {
-        add_detected(scan->list, directory, loader);
+    if (find_loader(scan->device, directory, loader, sizeof(loader))) {
+        add_detected(scan->list, scan->device, directory, loader);
     }
 
     return 1;
 }
 
+static void scan_volume(EFI_HANDLE device, void *context)
+{
+    ScanContext scan;
+
+    scan.list = context;
+    scan.device = device;
+    fs_list_directory_on(device, L"\\EFI", scan_directory, &scan);
+}
+
 void autodetect_entries(EntryList *list)
 {
-    ScanContext context;
-
-    context.list = list;
-    fs_list_directory(L"\\EFI", scan_directory, &context);
+    /* The own ESP first, so its skip rules and existing entries win, then every
+     * other ESP (Windows or another Linux on a second disk). */
+    scan_volume(NULL, list);
+    fs_enumerate_volumes(scan_volume, list);
 }
