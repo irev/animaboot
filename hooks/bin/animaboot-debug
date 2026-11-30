@@ -1,0 +1,693 @@
+#!/bin/bash
+#
+# Collect everything needed to understand an AnimaBoot problem into one report:
+# platform, Secure Boot and signing, firmware boot entries, files on the EFI partition,
+# the installed commands, kernel lists, GRUB, initramfs, Plymouth, graphics
+# and the logs of this boot and the previous one.
+#
+# Run it after the system has fully started. It changes nothing on the system
+# and writes ~/animaboot-debug-<date>.txt, with your user and host name hidden.
+#
+# Usage: animaboot-debug          (installed by setup.sh)
+#        make debug             (from the source folder, works even when
+#                                the installation did not finish)
+
+set -uo pipefail
+
+SCRIPT_PATH="$(readlink -f "${BASH_SOURCE[0]}")"
+SCRIPT_DIR="$(dirname "$SCRIPT_PATH")"
+USER_PATH="$PATH"
+
+if [ "${1:-}" = --user-path ]; then
+    USER_PATH="${2:-}"
+fi
+
+if [ "$(id -u)" != 0 ]; then
+    echo "animaboot-debug: root is needed to read the EFI partition and the system logs"
+    exec sudo bash "$SCRIPT_PATH" --user-path "$PATH"
+fi
+
+export LC_ALL=C
+
+SECURE_BOOT_VAR=/sys/firmware/efi/efivars/SecureBoot-8be4df61-93ca-11d2-aa0d-00e098032b8c
+ENV_FILE=/etc/animaboot.env
+INVOKING_USER="${SUDO_USER:-root}"
+REPORT_HOME="$(getent passwd "$INVOKING_USER" | cut -d: -f6)"
+REPORT="${REPORT_HOME:-/root}/animaboot-debug-$(date +%Y%m%d-%H%M%S).txt"
+BODY="$(mktemp)"
+FINDINGS=()
+
+KEY=""
+ESP_ROOT=""
+ESP_DIR=""
+BOOTLOADER=""
+
+trap 'rm -f "$BODY"' EXIT
+
+has_command() {
+    command -v "$1" >/dev/null 2>&1
+}
+
+# 1, 0 or unreadable. Read through a pipe, because some kernels refuse
+# seeking in efivarfs; mokutil is asked when the variable cannot be read.
+secure_boot_state() {
+    local value
+
+    value=$(cat "$SECURE_BOOT_VAR" 2>/dev/null | od -An -t u1 -j4 -N1 2>/dev/null | tr -d ' ')
+
+    if [ -z "$value" ] && has_command mokutil; then
+        case "$(mokutil --sb-state 2>/dev/null)" in
+            *"SecureBoot enabled"*) value=1 ;;
+            *"SecureBoot disabled"*) value=0 ;;
+        esac
+    fi
+
+    echo "${value:-unreadable}"
+}
+
+problem() {
+    FINDINGS+=("[PROBLEM] $*")
+}
+
+note() {
+    FINDINGS+=("[NOTE]    $*")
+}
+
+good() {
+    FINDINGS+=("[OK]      $*")
+}
+
+section() {
+    printf '\n\n===== %s =====\n' "$1" >> "$BODY"
+}
+
+show() {
+    printf '\n$ %s\n' "$*" >> "$BODY"
+    timeout 60 bash -c "$*" >> "$BODY" 2>&1
+}
+
+show_file() {
+    if [ -f "$1" ]; then
+        printf '\n--- %s\n' "$1" >> "$BODY"
+        cat "$1" >> "$BODY" 2>&1
+    else
+        printf '\n--- %s (missing)\n' "$1" >> "$BODY"
+    fi
+}
+
+progress() {
+    echo "animaboot-debug: $*"
+}
+
+check_platform() {
+    local machine
+    local firmware_bits
+    local secure_boot
+
+    progress "platform"
+    section "Platform"
+    show "date -R"
+    show "uname -a"
+    show_file /etc/os-release
+    show "cat /sys/class/dmi/id/sys_vendor /sys/class/dmi/id/product_name /sys/class/dmi/id/bios_version /sys/class/dmi/id/bios_date"
+
+    machine=$(uname -m)
+    if [ "$machine" = x86_64 ]; then
+        good "CPU architecture is x86_64"
+    else
+        problem "CPU architecture is $machine; AnimaBoot supports x86_64 only"
+    fi
+
+    if [ ! -d /sys/firmware/efi ]; then
+        problem "this boot used legacy BIOS (CSM) mode; AnimaBoot needs UEFI"
+        return
+    fi
+
+    firmware_bits=$(cat /sys/firmware/efi/fw_platform_size 2>/dev/null || echo unknown)
+    echo "UEFI firmware: ${firmware_bits}-bit" >> "$BODY"
+    if [ "$firmware_bits" = 32 ]; then
+        problem "the firmware is 32-bit UEFI; AnimaBoot needs 64-bit UEFI"
+    fi
+
+    secure_boot=$(secure_boot_state)
+    echo "SecureBoot: $secure_boot" >> "$BODY"
+    show "od -An -t u1 '$SECURE_BOOT_VAR'"
+    if has_command mokutil; then
+        show "mokutil --sb-state"
+    fi
+
+    case "$secure_boot" in
+        1) note "Secure Boot is on" ;;
+        0) good "Secure Boot is off" ;;
+        *) note "the Secure Boot state could not be read" ;;
+    esac
+}
+
+check_installation() {
+    local directory
+    local found=""
+
+    progress "installed files"
+    section "Installed commands and files"
+
+    if [ -f "$ENV_FILE" ]; then
+        show_file "$ENV_FILE"
+        # shellcheck source=/dev/null
+        . "$ENV_FILE"
+        ESP_ROOT="${ESP_ROOT:-${ESP_DIR%/EFI/animaboot}}"
+        good "setup.sh has run on this OS (key: $KEY)"
+    else
+        problem "$ENV_FILE is missing: hooks/setup.sh never finished on this OS"
+    fi
+
+    show "ls -la /usr/local/bin/animaboot* /usr/local/sbin/animaboot* /usr/local/lib/animaboot/"
+    show_file /etc/animaboot/manifest
+    show_file /etc/animaboot/cmdline
+    echo "PATH of $INVOKING_USER: $USER_PATH" >> "$BODY"
+
+    for directory in /usr/local/bin /usr/local/sbin; do
+        if [ -x "$directory/animaboot" ]; then
+            found="$directory"
+            break
+        fi
+    done
+
+    if [ -z "$found" ]; then
+        problem "the 'animaboot' command is not installed: setup.sh stopped before installing it"
+    elif [[ ":$USER_PATH:" != *":$found:"* ]]; then
+        problem "'animaboot' is in $found, which is not in your PATH ('command not found'); rerun setup.sh from the latest AnimaBoot"
+    else
+        good "'animaboot' command found in $found"
+    fi
+
+    show "grep -rhs 'secure_path' /etc/sudoers /etc/sudoers.d/"
+    if [ -n "$found" ] && grep -rhs '^[[:space:]]*Defaults.*secure_path' /etc/sudoers /etc/sudoers.d/ \
+        | grep -qv "$found"; then
+        note "sudo's secure_path does not include $found: run 'animaboot' without sudo, it asks for the password itself"
+    fi
+}
+
+find_esp() {
+    local directory
+
+    if [ -n "$ESP_ROOT" ]; then
+        return
+    fi
+
+    for directory in /boot/efi /efi /boot; do
+        if [ "$(findmnt -no FSTYPE --mountpoint "$directory" 2>/dev/null)" = vfat ] && [ -d "$directory/EFI" ]; then
+            ESP_ROOT=$directory
+            return
+        fi
+    done
+}
+
+kernel_version() {
+    file -b "$1" 2>/dev/null | sed -n 's/.*version \([^ ,]*\).*/\1/p'
+}
+
+modules_exist() {
+    [ -d "/lib/modules/$1" ] || [ -d "/usr/lib/modules/$1" ]
+}
+
+check_root_tokens() {
+    local token
+    local value
+    local current_root
+
+    current_root=$(findmnt -no UUID / 2>/dev/null)
+
+    for token in $(grep -o 'root=[^ |]*' "$1" | sort -u); do
+        value=${token#root=}
+        case "$value" in
+            UUID=*)
+                if ! blkid -U "${value#UUID=}" >/dev/null 2>&1; then
+                    problem "$(basename "$1") boots with $token, but no filesystem has that UUID"
+                elif [ "${value#UUID=}" != "$current_root" ]; then
+                    note "$(basename "$1") boots with $token, this system's / is UUID=$current_root"
+                fi
+                ;;
+            PARTUUID=*)
+                if [ ! -e "/dev/disk/by-partuuid/${value#PARTUUID=}" ]; then
+                    problem "$(basename "$1") boots with $token, but no partition has that PARTUUID"
+                fi
+                ;;
+        esac
+    done
+}
+
+# The kernel copy (field 3) or its initrd (field 4) that <key>.kernels boots,
+# as a path on the mounted EFI partition; empty when no kernel is copied.
+direct_boot_copy() {
+    local path
+
+    path=$(awk -F'|' -v field="$1" '$3 ~ /animaboot.linux/ { print $field; exit }' \
+        "$ESP_DIR/$KEY.kernels" 2>/dev/null | tr '\\' '/')
+
+    if [ -n "$path" ]; then
+        echo "$ESP_ROOT$path"
+    fi
+}
+
+check_direct_boot_copy() {
+    local linux_dir="$ESP_DIR/linux/$KEY"
+    local kernel
+    local initrd
+    local version
+
+    kernel=$(direct_boot_copy 3)
+    initrd=$(direct_boot_copy 4)
+
+    if [ -z "$kernel" ]; then
+        note "no direct-boot kernel copy for '$KEY'; this OS starts through its own loader"
+        return
+    fi
+
+    show "ls -la '$linux_dir'"
+
+    if [ ! -s "$kernel" ]; then
+        problem "$KEY.kernels boots $(basename "$kernel"), which is missing: run 'sudo /usr/local/sbin/animaboot-kernels'"
+        return
+    fi
+
+    show "file -b '$kernel'"
+
+    version=$(kernel_version "$kernel")
+    if [ -z "$version" ]; then
+        note "could not read the version of the direct-boot kernel"
+    elif ! modules_exist "$version"; then
+        problem "the direct-boot kernel is $version, but /lib/modules/$version is gone: no drivers, black screen; run 'sudo /usr/local/sbin/animaboot-kernels'"
+    elif [ "$version" != "$(uname -r)" ]; then
+        note "the direct-boot kernel is $version, the running kernel is $(uname -r)"
+    else
+        good "the direct-boot kernel matches the running kernel ($version)"
+    fi
+
+    if [ ! -s "$initrd" ]; then
+        problem "the direct-boot initrd is missing or empty"
+    fi
+}
+
+check_esp() {
+    local config
+
+    progress "EFI partition"
+    section "EFI partition"
+    find_esp
+    ESP_DIR="${ESP_DIR:-$ESP_ROOT/EFI/animaboot}"
+    config="$ESP_DIR/animaboot.conf"
+
+    show "findmnt -t vfat"
+    show "lsblk -o NAME,SIZE,TYPE,FSTYPE,PARTTYPENAME,PARTUUID,MOUNTPOINTS"
+
+    if [ -z "$ESP_ROOT" ]; then
+        problem "no EFI system partition is mounted at /boot/efi, /efi or /boot"
+        return
+    fi
+
+    show "df -h '$ESP_ROOT'"
+    show "ls -la '$ESP_ROOT/EFI' '$ESP_DIR'"
+    show "sha256sum '$ESP_DIR/animaboot.efi'"
+    show_file "$config"
+    show_file "$ESP_DIR/wc.state"
+    show "head -n 40 '$ESP_DIR'/*.kernels"
+    show "head -n 5 '$ESP_DIR'/next-*.cfg"
+
+    if [ ! -f "$ESP_DIR/animaboot.efi" ]; then
+        problem "$ESP_DIR/animaboot.efi is missing: scripts/install.sh did not finish"
+        return
+    fi
+
+    if [ "$(df --output=avail -B1M "$ESP_ROOT" | tail -n1)" -lt 20 ]; then
+        problem "less than 20 MB free on the EFI partition"
+    fi
+
+    if [ -z "$KEY" ]; then
+        return
+    fi
+
+    if grep -Eq "^entry[[:space:]].*\|[[:space:]]*${KEY}[[:space:]]*(\||\$)" "$config"; then
+        good "animaboot.conf has a menu entry for '$KEY'"
+    else
+        problem "animaboot.conf has no menu entry for '$KEY'"
+    fi
+
+    if [ -s "$ESP_DIR/$KEY.kernels" ]; then
+        check_root_tokens "$ESP_DIR/$KEY.kernels"
+    else
+        problem "$KEY.kernels is missing or empty: run 'sudo /usr/local/sbin/animaboot-kernels'"
+    fi
+
+    check_direct_boot_copy
+}
+
+check_signature() {
+    if [ ! -f "$1" ]; then
+        return
+    fi
+
+    show "sbverify --list '$1'"
+    if sbverify --cert "$SIGN_CERT" "$1" >/dev/null 2>&1; then
+        good "$2 is signed with this OS's key"
+    else
+        problem "$2 is not signed with this OS's key: run 'sudo bash $ESP_DIR/hooks/setup.sh'"
+    fi
+}
+
+check_enrollment() {
+    local state
+
+    state=$(mokutil --test-key "$SIGN_DER" 2>&1)
+    echo "$state" >> "$BODY"
+
+    case "$state" in
+        *"already enrolled"*) good "the signing key is enrolled in MOK" ;;
+        *"enrollment request"*) note "the signing key waits for enrollment: restart, choose Enroll MOK and type the password from 'sudo animaboot-sign --password'" ;;
+        *) problem "the signing key is not enrolled, shim refuses AnimaBoot with Secure Boot on: run 'sudo animaboot-sign' and restart" ;;
+    esac
+}
+
+check_secure_boot() {
+    local mode="${SIGN_MODE:-none}"
+    local secure_boot
+
+    progress "Secure Boot"
+    section "Secure Boot"
+    secure_boot=$(secure_boot_state)
+    echo "signing mode: $mode" >> "$BODY"
+
+    if has_command mokutil; then
+        show "mokutil --list-enrolled --short"
+        show "mokutil --list-new"
+    fi
+
+    if [ "$mode" = none ]; then
+        if [ "$secure_boot" = 1 ]; then
+            problem "Secure Boot is on but AnimaBoot is not signed: install your distribution's shim package (shim-signed, shim-x64, shim) and run setup.sh again"
+        fi
+        return
+    fi
+
+    if ! has_command sbverify; then
+        problem "sbverify is missing: install sbsigntool (Debian, Ubuntu) or sbsigntools"
+        return
+    fi
+
+    if [ "$mode" = mok ] && openssl x509 -inform der -in "$SIGN_DER" -noout -ext extendedKeyUsage 2>/dev/null \
+        | grep -q '1\.3\.6\.1\.4\.1\.2312\.16\.1\.2'; then
+        problem "$SIGN_DER is a kernel-module key, which shim refuses for boot loaders: update AnimaBoot and run scripts/install.sh again"
+    fi
+
+    check_signature "$ESP_DIR/animaboot.efi" "animaboot.efi"
+    check_signature "$(direct_boot_copy 3)" "the direct-boot kernel"
+
+    if [ "$mode" != mok ]; then
+        return
+    fi
+
+    show "ls -la '$ESP_DIR/$SHIM_FILE' '$ESP_DIR/$SHIM_MANAGER' '$ESP_DIR/$SHIM_SECOND'"
+
+    if cmp -s "$ESP_DIR/animaboot.efi" "$ESP_DIR/$SHIM_SECOND"; then
+        good "$SHIM_SECOND (started by shim) is the current AnimaBoot"
+    else
+        problem "$SHIM_SECOND differs from animaboot.efi: run 'sudo bash $ESP_DIR/hooks/setup.sh'"
+    fi
+
+    if [ ! -f "$ESP_DIR/$SHIM_FILE" ] || [ ! -f "$ESP_DIR/$SHIM_MANAGER" ]; then
+        problem "shim or MokManager is missing next to AnimaBoot: run 'sudo animaboot-sign'"
+    fi
+
+    if has_command efibootmgr && ! efibootmgr -v 2>/dev/null | grep ' AnimaBoot' | grep -qiF "$SHIM_FILE"; then
+        problem "the AnimaBoot boot entry does not start shim: run scripts/install.sh again"
+    fi
+
+    if has_command mokutil; then
+        check_enrollment
+    fi
+}
+
+check_boot_entries() {
+    local listing
+    local animaboot_number
+    local current
+    local entry_partuuid
+    local esp_partuuid
+
+    progress "firmware boot entries"
+    section "Firmware boot entries"
+
+    if ! has_command efibootmgr; then
+        problem "efibootmgr is not installed, firmware entries cannot be checked"
+        return
+    fi
+
+    listing=$(efibootmgr -v 2>&1)
+    echo "$listing" >> "$BODY"
+
+    animaboot_number=$(sed -n 's/^Boot\([0-9A-Fa-f]\{4\}\)\*\{0,1\} AnimaBoot.*/\1/p' <<< "$listing" | head -n1)
+    current=$(sed -n 's/^BootCurrent: *//p' <<< "$listing")
+
+    if [ -z "$animaboot_number" ]; then
+        problem "there is no 'AnimaBoot' firmware boot entry"
+        return
+    fi
+
+    if [ "$current" = "$animaboot_number" ]; then
+        good "this boot started through AnimaBoot (Boot$current)"
+    else
+        note "this boot did NOT start through AnimaBoot (BootCurrent $current, AnimaBoot is Boot$animaboot_number)"
+    fi
+
+    if ! sed -n 's/^BootOrder: *//p' <<< "$listing" | grep -q "^$animaboot_number"; then
+        note "AnimaBoot is not first in BootOrder"
+    fi
+
+    entry_partuuid=$(grep "^Boot$animaboot_number" <<< "$listing" | grep -o 'GPT,[0-9a-fA-F-]*' | cut -d, -f2 | tr 'A-F' 'a-f')
+    esp_partuuid=$(blkid -s PARTUUID -o value "$(findmnt -no SOURCE "$ESP_ROOT" 2>/dev/null)" 2>/dev/null | tr 'A-F' 'a-f')
+
+    if [ -n "$entry_partuuid" ] && [ -n "$esp_partuuid" ] && [ "$entry_partuuid" != "$esp_partuuid" ]; then
+        problem "the AnimaBoot boot entry points to partition $entry_partuuid, the mounted ESP is $esp_partuuid"
+    fi
+}
+
+check_boot_path() {
+    progress "kernel command line"
+    section "This boot"
+    show_file /proc/cmdline
+
+    if [ ! -d /sys/firmware/efi ]; then
+        return
+    elif grep -q 'BOOT_IMAGE=' /proc/cmdline; then
+        note "this boot went through GRUB (BOOT_IMAGE= on the command line)"
+    else
+        note "this boot was started without GRUB (direct boot or systemd-boot)"
+    fi
+
+    show "lsblk -o NAME,TYPE,FSTYPE,MOUNTPOINTS"
+    if lsblk -no FSTYPE 2>/dev/null | grep -q crypto_LUKS; then
+        note "the disk is encrypted: a black screen can be the hidden password prompt (type it and press Enter, or Esc to see it)"
+    fi
+}
+
+check_grub() {
+    if [ "$BOOTLOADER" != grub ] && [ ! -f /etc/default/grub ]; then
+        return
+    fi
+
+    progress "GRUB"
+    section "GRUB"
+    show "grep -v '^#' /etc/default/grub | grep -v '^\$'"
+    show "diff /etc/default/grub.animaboot-backup /etc/default/grub"
+    show "ls -la /etc/grub.d/"
+}
+
+list_initrd() {
+    if has_command lsinitramfs; then
+        lsinitramfs "$1" 2>/dev/null
+    elif has_command lsinitrd; then
+        lsinitrd "$1" 2>/dev/null
+    elif has_command lsinitcpio; then
+        lsinitcpio "$1" 2>/dev/null
+    fi
+}
+
+check_initrd_theme() {
+    local image=$1
+    local contents
+
+    if [ ! -f "$image" ] || ! has_command plymouthd; then
+        return
+    fi
+
+    contents=$(timeout 120 bash -c "$(declare -f has_command list_initrd); list_initrd '$image'")
+    echo "$image: $(grep -c plymouth <<< "$contents") plymouth files, $(grep -c 'themes/animaboot' <<< "$contents") animaboot theme files" >> "$BODY"
+
+    if [ -n "$contents" ] && ! grep -q 'themes/animaboot' <<< "$contents"; then
+        problem "$(basename "$image") has no AnimaBoot Plymouth theme inside: the splash cannot show"
+    fi
+}
+
+check_initramfs() {
+    progress "initramfs (this can take a minute)"
+    section "Initramfs"
+    show_file /etc/initramfs-tools/initramfs.conf
+    show_file /etc/initramfs-tools/modules
+    show "grep -hE '^(HOOKS|MODULES)=' /etc/mkinitcpio.conf /etc/mkinitcpio.conf.d/*.conf"
+    show "cat /etc/dracut.conf /etc/dracut.conf.d/*.conf"
+    show "ls -la /boot"
+
+    if grep -qs '^MODULES=dep' /etc/initramfs-tools/initramfs.conf; then
+        note "initramfs-tools uses MODULES=dep (set by AnimaBoot); if the root disk is not found at boot, try MODULES=most"
+    fi
+
+    check_initrd_theme "/boot/initrd.img-$(uname -r)"
+    check_initrd_theme "/boot/initramfs-$(uname -r).img"
+    if [ -n "$KEY" ]; then
+        check_initrd_theme "$(direct_boot_copy 4)"
+    fi
+}
+
+check_plymouth() {
+    progress "Plymouth"
+    section "Plymouth"
+
+    if ! has_command plymouthd; then
+        note "Plymouth is not installed, so no boot splash"
+        return
+    fi
+
+    show "plymouth-set-default-theme"
+    show "update-alternatives --display default.plymouth"
+    show_file /etc/plymouth/plymouthd.conf
+    show "ls -la /usr/share/plymouth/themes/animaboot"
+    show "ls /usr/lib*/plymouth/script.so /usr/lib/*/plymouth/script.so"
+
+    if ! grep -qw splash /proc/cmdline; then
+        note "'splash' is not on the kernel command line, Plymouth stays hidden"
+    fi
+}
+
+check_graphics() {
+    local modeset
+
+    progress "graphics"
+    section "Graphics"
+    show "lspci -nnk | grep -EA3 'VGA|3D|Display'"
+    show "lsmod | grep -E '^(nvidia|nouveau|i915|xe|amdgpu|radeon|simpledrm)'"
+    show "cat /proc/fb"
+    show "ls -la /dev/dri"
+
+    if [ -d /sys/module/nvidia_drm ]; then
+        modeset=$(cat /sys/module/nvidia_drm/parameters/modeset 2>/dev/null)
+        if [ "$modeset" != Y ]; then
+            problem "NVIDIA driver without nvidia-drm.modeset=1: the screen stays black until the login screen"
+        else
+            good "NVIDIA kernel modesetting is on"
+        fi
+    fi
+}
+
+journal_section() {
+    local boot=$1
+    local label=$2
+
+    section "Logs: $label"
+    show "journalctl -b $boot -p 3 --no-pager | tail -n 150"
+    show "journalctl -b $boot -k --no-pager | grep -iE 'efi|fb|drm|nvidia|nouveau|i915|amdgpu|plymouth|crypt|root|panic|timed out|fail|error' | tail -n 200"
+    show "journalctl -b $boot --no-pager -u 'plymouth*' -u display-manager -u gdm -u sddm -u lightdm -u 'animaboot*' | tail -n 120"
+}
+
+check_logs() {
+    progress "logs"
+
+    if ! has_command journalctl; then
+        section "Logs"
+        show "dmesg | grep -iE 'efi|fb|drm|nvidia|i915|amdgpu|plymouth|crypt|root|panic|fail|error' | tail -n 200"
+        return
+    fi
+
+    section "Boots"
+    show "journalctl --list-boots --no-pager | tail -n 8"
+    show "systemctl --failed --no-pager"
+    show "systemctl status animaboot-clear.service animaboot-shutdown-splash.service --no-pager"
+    show "journalctl -t animaboot --no-pager | tail -n 40"
+
+    if [ ! -d /var/log/journal ]; then
+        note "logs of earlier boots are not kept; run 'sudo mkdir -p /var/log/journal && sudo systemctl restart systemd-journald', reproduce the problem, then run this again"
+    fi
+
+    journal_section 0 "this boot"
+    journal_section -1 "previous boot"
+}
+
+check_setup_detection() {
+    local setup=""
+
+    if [ -f "$SCRIPT_DIR/../setup.sh" ]; then
+        setup="$SCRIPT_DIR/../setup.sh"
+    elif [ -f "$ESP_DIR/hooks/setup.sh" ]; then
+        setup="$ESP_DIR/hooks/setup.sh"
+    fi
+
+    if [ -z "$setup" ]; then
+        return
+    fi
+
+    progress "setup.sh detection (dry run, nothing is changed)"
+    section "setup.sh --dry-run"
+    show "bash '$setup' --dry-run"
+}
+
+escape_sed() {
+    printf '%s' "$1" | sed 's/[][\.*^$/]/\\&/g'
+}
+
+hide_names() {
+    local host
+
+    host=$(hostname 2>/dev/null || cat /etc/hostname 2>/dev/null)
+
+    if [ "${#INVOKING_USER}" -ge 3 ] && [ "$INVOKING_USER" != root ]; then
+        sed -i "s/$(escape_sed "$INVOKING_USER")/<user>/g" "$REPORT"
+    fi
+
+    if [ "${#host}" -ge 3 ]; then
+        sed -i "s/$(escape_sed "$host")/<host>/g" "$REPORT"
+    fi
+}
+
+write_report() {
+    {
+        echo "AnimaBoot debug report"
+        echo "Created: $(date -R)"
+        echo
+        echo "===== Summary ====="
+        printf '%s\n' "${FINDINGS[@]}"
+        cat "$BODY"
+    } > "$REPORT"
+
+    hide_names
+    chown "$INVOKING_USER": "$REPORT" 2>/dev/null
+    chmod 644 "$REPORT"
+}
+
+check_platform
+check_installation
+check_esp
+check_secure_boot
+check_boot_entries
+check_boot_path
+check_grub
+check_initramfs
+check_plymouth
+check_graphics
+check_logs
+check_setup_detection
+write_report
+
+echo
+printf '%s\n' "${FINDINGS[@]}"
+echo
+echo "Report saved to: $REPORT"
+echo "Please read it, then attach it to a new issue:"
+echo "  https://github.com/irev/animaboot/issues/new"

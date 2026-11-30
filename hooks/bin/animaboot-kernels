@@ -1,0 +1,134 @@
+#!/bin/bash
+#
+# Regenerate <key>.kernels on the ESP and keep the direct-boot copy current.
+# Called by the GRUB, kernel-install, initramfs and package manager hooks.
+#
+# The list is written next to the old one and replaces it in one rename, only
+# when it was generated completely. A failed run exits with 1 and leaves the
+# list of the last good run in place, and every kernel copy it names, so the
+# menu keeps working.
+
+set -uo pipefail
+
+LIB_DIR="${ANIMABOOT_LIB_DIR:-/usr/local/lib/animaboot}"
+LOCK_WAIT_SECONDS=120
+
+# shellcheck source=../lib/common.sh
+. "$LIB_DIR/common.sh"
+# shellcheck source=../lib/cmdline.sh
+. "$LIB_DIR/cmdline.sh"
+# shellcheck source=../lib/direct-boot.sh
+. "$LIB_DIR/direct-boot.sh"
+# shellcheck source=../lib/signing.sh
+. "$LIB_DIR/signing.sh"
+
+if ! load_environment || [ ! -d "$ESP_DIR" ]; then
+    exit 0
+fi
+
+KERNEL_LIST="$ESP_DIR/$KEY.kernels"
+LINUX_DIR="$ESP_DIR/linux/$KEY"
+EFI_LINUX_DIR="\\EFI\\animaboot\\linux\\$KEY"
+CONFIG_FILE="$ESP_DIR/animaboot.conf"
+
+if [ "$BLS" = yes ]; then
+    # shellcheck source=../lib/kernels-bls.sh
+    . "$LIB_DIR/kernels-bls.sh"
+else
+    # shellcheck source=../lib/kernels-scan.sh
+    . "$LIB_DIR/kernels-scan.sh"
+fi
+
+# Two package hooks can fire at once; only one may write the list and the
+# kernel copy at a time.
+lock_esp() {
+    if ! has_command flock; then
+        return 0
+    fi
+
+    exec 9< "$ESP_DIR" && flock -w "$LOCK_WAIT_SECONDS" 9
+}
+
+write_utc_offset() {
+    local line=$1
+
+    if [ ! -f "$CONFIG_FILE" ] || grep -qxF "$line" "$CONFIG_FILE"; then
+        return 0
+    fi
+
+    { grep -v '^utc_offset' "$CONFIG_FILE"; echo "$line"; } | replace_file "$CONFIG_FILE"
+}
+
+update_utc_offset() {
+    with_config_lock write_utc_offset "utc_offset $(date +%z)" \
+        || warn "could not update utc_offset in $CONFIG_FILE"
+}
+
+generate_list() {
+    if [ "$BLS" = yes ]; then
+        list_bls_kernels
+    else
+        list_scanned_kernels
+    fi
+}
+
+# The @oneshot line first, then only lines with a title and a kernel id.
+is_complete_list() {
+    awk -F'|' '
+        NR == 1 { if ($0 !~ /^@oneshot (grub|systemd-boot|none)$/) exit 1; next }
+        NF < 2 || $1 == "" || $2 == "" { exit 1 }
+    '
+}
+
+# The list is generated in memory first: a scanner that fails stops here, and
+# a write cut short by a full EFI partition is caught by reading it back.
+publish_list() {
+    local list
+    local scratch
+
+    list=$(generate_list) || return 1
+
+    if ! is_complete_list <<< "$list"; then
+        return 1
+    fi
+
+    scratch=$(mktemp "$KERNEL_LIST.XXXXXX") || return 1
+
+    if printf '%s\n' "$list" > "$scratch" && [ "$(cat "$scratch")" = "$list" ] \
+        && mv -f "$scratch" "$KERNEL_LIST"; then
+        sync
+        return 0
+    fi
+
+    rm -f "$scratch"
+    return 1
+}
+
+# A list is published before the copies it no longer names are deleted, so
+# the published list never names a missing file.
+refresh() {
+    if ! publish_list; then
+        die "the kernel list could not be generated, $KERNEL_LIST was left as it was"
+    fi
+
+    prune_direct_boot
+}
+
+if ! lock_esp; then
+    die "another animaboot-kernels is still running, the kernel list was not refreshed"
+fi
+
+update_utc_offset
+
+RECLAIM_FILE=$(mktemp) || die "no place for a temporary file"
+trap 'rm -f "$RECLAIM_FILE"' EXIT
+RECLAIM_MARKER=$RECLAIM_FILE
+
+refresh
+
+# No room for the new pair next to the old one: the list above starts the
+# newest kernel through the OS's loader and the old pair is gone now.
+if [ -s "$RECLAIM_FILE" ]; then
+    RECLAIM_MARKER=""
+    refresh
+fi

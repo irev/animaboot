@@ -1,0 +1,15 @@
+#!/bin/sh
+#
+# GRUB snippet: refresh the kernel list, then apply the kernel picked in AnimaBoot.
+
+. /etc/animaboot.env
+
+# Standard output becomes grub.cfg, so only warnings and errors are let through.
+/usr/local/sbin/animaboot-kernels >/dev/null || true
+
+cat <<CFG
+search --no-floppy --file --set=animaboot_esp /EFI/animaboot/next-$KEY.cfg
+if [ -n "\$animaboot_esp" ]; then
+  source (\$animaboot_esp)/EFI/animaboot/next-$KEY.cfg
+fi
+CFG

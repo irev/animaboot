@@ -1,0 +1,7 @@
+systemctl daemon-reload
+systemctl enable animaboot-clear.service animaboot-shutdown-splash.service
+update-alternatives --query default.plymouth
+plymouth-set-default-theme animaboot
+update-initramfs -u
+update-grub 
+grub-probe --target=fs_uuid /

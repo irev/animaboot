@@ -1,0 +1,2 @@
+@oneshot none
+Linux 6.6.58_1|vmlinuz-6.6.58_1|\EFI\animaboot\linux\void\vmlinuz-<id>|\EFI\animaboot\linux\void\initrd-<id>.img|root=UUID=5555 ro quiet

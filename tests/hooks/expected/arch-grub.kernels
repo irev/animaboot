@@ -1,0 +1,3 @@
+@oneshot grub
+Linux|gnulinux-advanced-1111-root>gnulinux-linux-advanced-1111-root|\EFI\animaboot\linux\arch\vmlinuz-<id>|\EFI\animaboot\linux\arch\initrd-<id>.img|root=UUID=1111-root rw loglevel=3 quiet
+Linux lts|gnulinux-advanced-1111-root>gnulinux-linux-lts-advanced-1111-root

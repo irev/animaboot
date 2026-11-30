@@ -1,0 +1,19 @@
+#!/bin/sh
+#
+# Installed into the kernel and initramfs hook directories of the running
+# distribution. Refreshes AnimaBoot after every kernel or initramfs change and
+# never fails the package operation. Warnings and errors go to the system log
+# (journalctl -t animaboot), so a refresh that did not work can be found later.
+
+messages=$(/usr/local/sbin/animaboot-kernels 2>&1 >/dev/null)
+status=$?
+
+if [ -n "$messages" ] && command -v logger >/dev/null 2>&1; then
+    printf '%s\n' "$messages" | tail -n 20 | logger -t animaboot || true
+fi
+
+if [ "$status" != 0 ]; then
+    echo "animaboot: the boot menu was not refreshed; the system still boots. Details: journalctl -t animaboot" >&2
+fi
+
+exit 0

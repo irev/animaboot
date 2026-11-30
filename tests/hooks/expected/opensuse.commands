@@ -1,0 +1,4 @@
+systemctl daemon-reload
+systemctl enable animaboot-clear.service animaboot-shutdown-splash.service
+grub2-mkconfig -o /boot/grub2/grub.cfg
+grub2-probe --target=fs_uuid /

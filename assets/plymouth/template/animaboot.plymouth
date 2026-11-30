@@ -1,0 +1,8 @@
+[Plymouth Theme]
+Name=AnimaBoot
+Description=AnimaBoot boot splash
+ModuleName=script
+
+[script]
+ImageDir=/usr/share/plymouth/themes/animaboot
+ScriptFile=/usr/share/plymouth/themes/animaboot/animaboot.script

@@ -1,0 +1,10 @@
+[Unit]
+Description=Reset AnimaBoot one-time kernel choice
+RequiresMountsFor=/boot/efi
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/sbin/animaboot-clear
+
+[Install]
+WantedBy=multi-user.target
