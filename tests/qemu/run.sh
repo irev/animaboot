@@ -6,10 +6,16 @@
 # Fedora, which are listed in fixtures/animaboot.conf 
 # which AnimaBoot finds on its own through autodetect.
 #
-# Usage: tests/qemu/run.sh [--no-kvm] [--secure-boot] [--theme <name>] [--default <os>]
+# Usage: tests/qemu/run.sh [--no-kvm] [--secure-boot] [--dual] [--theme <name>] [--default <os>]
 #
 #   --theme        Theme to show, e.g. cinema (default: the one in the fixture)
 #   --default      Entry selected at start: ubuntu, fedora a title or an index
+#   --dual         Add a second disk with its own ESP holding only Windows
+#                  (\EFI\Microsoft\Boot\bootmgfw.efi), to prove AnimaBoot
+#                  autodetects loaders across every ESP, not just its own
+#   --screenshot <file>  Boot headless, save a PNG of the menu to <file> and
+#                  exit (SHOT_DELAY seconds after start, default 8); for
+#                  automated checks instead of an interactive window
 #   --secure-boot  Boot like a real PC with Secure Boot on: Microsoft keys,
 #                  the distribution's shim, AnimaBoot signed with a throwaway
 #                  key that is already enrolled in MOK
@@ -20,6 +26,7 @@ ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 TEST_DIR="$ROOT/tests/qemu"
 WORK_DIR="$ROOT/build/qemu"
 IMAGE="$WORK_DIR/esp.img"
+WIN_IMAGE="$WORK_DIR/esp-windows.img"
 VARS="$WORK_DIR/vars.fd"
 OVMF_DIR="${OVMF_DIR:-/usr/share/OVMF}"
 ESP_DIR="::/EFI/animaboot"
@@ -32,11 +39,14 @@ ACCEL=(-enable-kvm -cpu host)
 THEME=""
 DEFAULT=""
 SECURE_BOOT=0
+DUAL=0
+SHOT=""
+SHOT_DELAY="${SHOT_DELAY:-8}"
 KEY_DIR="$WORK_DIR/keys"
 SHIM_LOCK_GUID=605dab50-e046-4300-abb6-3dd810dd8b23
 
 usage() {
-    sed -n '3,17p' "${BASH_SOURCE[0]}" | sed 's/^# \{0,1\}//'
+    sed -n '9,21p' "${BASH_SOURCE[0]}" | sed 's/^# \{0,1\}//'
     exit "${1:-0}"
 }
 
@@ -44,6 +54,11 @@ while [ "$#" -gt 0 ]; do
     case "$1" in
         --no-kvm) ACCEL=() ;;
         --secure-boot) SECURE_BOOT=1 ;;
+        --dual) DUAL=1 ;;
+        --screenshot)
+            SHOT="${2:-}"
+            shift
+            ;;
         --theme)
             THEME="${2:-}"
             shift
@@ -181,10 +196,28 @@ copy_files() {
     done
 }
 
+# A second disk whose ESP holds only Windows. It is deliberately NOT on the
+# primary ESP, so it is found only if autodetect scans every ESP.
+create_windows_image() {
+    local efi="$ROOT/build/animaboot.efi"
+
+    if [ "$SECURE_BOOT" = 1 ]; then
+        efi="$WORK_DIR/animaboot.signed.efi"
+    fi
+
+    rm -f "$WIN_IMAGE"
+    dd if=/dev/zero of="$WIN_IMAGE" bs=1M count=48 status=none
+    mkfs.vfat -F 32 "$WIN_IMAGE" >/dev/null
+
+    mmd -i "$WIN_IMAGE" ::/EFI ::/EFI/Microsoft ::/EFI/Microsoft/Boot
+    mcopy -i "$WIN_IMAGE" "$efi" ::/EFI/Microsoft/Boot/bootmgfw.efi
+}
+
 run_qemu() {
     local code="$OVMF_DIR/OVMF_CODE_4M.fd"
     local machine=q35
     local secure=()
+    local extra=()
 
     cp "$OVMF_DIR/OVMF_VARS_4M.fd" "$VARS"
 
@@ -197,6 +230,36 @@ run_qemu() {
             --add-mok "$SHIM_LOCK_GUID" "$KEY_DIR/test.crt" >/dev/null
     fi
 
+    if [ "$DUAL" = 1 ]; then
+        extra+=(-drive format=raw,file="$WIN_IMAGE")
+    fi
+
+    # Headless: boot, grab one frame of the rendered menu, quit. No window.
+    if [ -n "$SHOT" ]; then
+        local qmp="$WORK_DIR/qmp.sock"
+
+        rm -f "$qmp"
+        qemu-system-x86_64 "${ACCEL[@]}" \
+            -machine "$machine" \
+            "${secure[@]}" \
+            -m 1024 \
+            -drive if=pflash,format=raw,readonly=on,file="$code" \
+            -drive if=pflash,format=raw,file="$VARS" \
+            -drive format=raw,file="$IMAGE" \
+            "${extra[@]}" \
+            -net none \
+            -display none \
+            -qmp "unix:$qmp,server,nowait" &
+        local pid=$!
+        local shot_status=0
+
+        python3 "$TEST_DIR/screendump.py" "$qmp" "$SHOT" "$SHOT_DELAY" || shot_status=$?
+
+        kill "$pid" 2>/dev/null || true
+        wait "$pid" 2>/dev/null || true
+        return "$shot_status"
+    fi
+
     qemu-system-x86_64 "${ACCEL[@]}" \
         -machine "$machine" \
         "${secure[@]}" \
@@ -204,6 +267,7 @@ run_qemu() {
         -drive if=pflash,format=raw,readonly=on,file="$code" \
         -drive if=pflash,format=raw,file="$VARS" \
         -drive format=raw,file="$IMAGE" \
+        "${extra[@]}" \
         -net none \
         ${QEMU_DISPLAY:--display gtk}
 }
@@ -224,4 +288,7 @@ fi
 create_image
 write_config
 copy_files
+if [ "$DUAL" = 1 ]; then
+    create_windows_image
+fi
 run_qemu
