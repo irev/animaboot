@@ -408,7 +408,7 @@ static void console_render(const ThemeContext *context, const ThemeFrame *frame)
                   fade.alpha * (180 + (int)(60 * math_sin(frame->now / 400.0))) / 256);
     }
     kit_hints_center(screen, &hints, (int)(screen->height - kit_s(screen, 38)),
-                     &context->entries[frame->selected], frame, 1, fade.alpha * 160 / 256);
+                     &context->entries[frame->selected], frame, 0, fade.alpha * 160 / 256);
 
     str_copy(clock, frame->clock_time, sizeof(clock));
     str_append(clock, " ", sizeof(clock));
