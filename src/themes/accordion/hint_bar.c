@@ -41,7 +41,7 @@ void accordion_draw_hint_bar(const ThemeContext *context, const ThemeFrame *fram
                              const Entry *entry, float x, int alpha)
 {
     Image *screen = context->screen;
-    UiHintStyle style = { &accordion_faces.hint, COLOR_WHITE, 1 };
+    UiHintStyle style = {&accordion_faces.hint, COLOR_WHITE, 1};
     const UiHintStyle *face = &style;
     int baseline = (int)(screen->height * HINT_BASELINE);
 

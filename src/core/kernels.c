@@ -43,9 +43,9 @@ static int has_direct_fields(char **fields, int field_count)
 static int direct_fields_fit(const Kernel *kernel, char **fields)
 {
     return str_fits(fields[2], sizeof(kernel->kernel))
-        && str_fits(fields[3], sizeof(kernel->initrd))
-        && str_fits(fields[4], sizeof(kernel->cmdline))
-        && linux_initrd_list_fits(fields[3]);
+           && str_fits(fields[3], sizeof(kernel->initrd))
+           && str_fits(fields[4], sizeof(kernel->cmdline))
+           && linux_initrd_list_fits(fields[3]);
 }
 
 static void parse_kernel(Kernel *kernel, char **fields, int field_count)
@@ -68,7 +68,7 @@ static void parse_kernel(Kernel *kernel, char **fields, int field_count)
 static int is_kernel_line(const Kernel *kernel, char **fields, int field_count)
 {
     return field_count >= 2 && !str_is_empty(fields[1])
-        && str_fits(fields[1], sizeof(kernel->id));
+           && str_fits(fields[1], sizeof(kernel->id));
 }
 
 static void parse_kernel_list(Entry *entry, char *text)

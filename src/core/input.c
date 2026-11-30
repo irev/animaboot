@@ -14,8 +14,8 @@ static int is_confirm_key(const EFI_INPUT_KEY *key)
 static int is_back_key(const EFI_INPUT_KEY *key)
 {
     return key->ScanCode == SCAN_ESC
-        || key->ScanCode == SCAN_LEFT
-        || key->UnicodeChar == CHAR_BACKSPACE;
+           || key->ScanCode == SCAN_LEFT
+           || key->UnicodeChar == CHAR_BACKSPACE;
 }
 
 static int is_edit_key(const EFI_INPUT_KEY *key)

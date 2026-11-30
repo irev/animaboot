@@ -2,9 +2,9 @@
 #include "lib/math.h"
 #include "lib/memory.h"
 
-#define VIGNETTE_TOP_END        0.16f
-#define VIGNETTE_TOP_STRENGTH   0.35f
-#define VIGNETTE_BOTTOM_START   0.55f
+#define VIGNETTE_TOP_END 0.16f
+#define VIGNETTE_TOP_STRENGTH 0.35f
+#define VIGNETTE_BOTTOM_START 0.55f
 #define VIGNETTE_BOTTOM_STRENGTH 0.6f
 
 static int vignette_amount(float position)
@@ -112,7 +112,7 @@ static void blur_line(UINT32 *pixels, int count, int stride, int radius, UINT32 
         UINT32 removed = scratch[clamp_int(i - radius, 0, count - 1)];
 
         pixels[i * stride] = ((sum_a / window) << 24) | ((sum_r / window) << 16)
-                           | ((sum_g / window) << 8) | (sum_b / window);
+                             | ((sum_g / window) << 8) | (sum_b / window);
 
         sum_a += (added >> 24) - (removed >> 24);
         sum_r += ((added >> 16) & 0xff) - ((removed >> 16) & 0xff);
@@ -173,7 +173,7 @@ void image_noise(Image *image, int strength, UINT32 seed)
         int blue = clamp_int((int)(pixel & 0xff) + delta, 0, 255);
 
         image->pixels[i] = (pixel & PIXEL_ALPHA_MASK) | ((UINT32)red << 16)
-                         | ((UINT32)green << 8) | (UINT32)blue;
+                           | ((UINT32)green << 8) | (UINT32)blue;
     }
 }
 

@@ -5,15 +5,15 @@
 #include "animaboot/widgets.h"
 #include "lib/str.h"
 
-#define SPLASH_START       (ANIMABOOT_LAUNCH_MS * 0.55f)
-#define SPLASH_RISE        0.03f
-#define SPLASH_LOGO_SIZE   0.2f
-#define SPLASH_LOGO_Y      0.3f
-#define SPLASH_TITLE_Y     0.6f
-#define SPLASH_DETAIL_Y    0.655f
-#define SPLASH_DOTS_Y      0.725f
-#define DETAIL_FADE_LEAD   420.0f
-#define DETAIL_FADE_MS     300.0f
+#define SPLASH_START (ANIMABOOT_LAUNCH_MS * 0.55f)
+#define SPLASH_RISE 0.03f
+#define SPLASH_LOGO_SIZE 0.2f
+#define SPLASH_LOGO_Y 0.3f
+#define SPLASH_TITLE_Y 0.6f
+#define SPLASH_DETAIL_Y 0.655f
+#define SPLASH_DOTS_Y 0.725f
+#define DETAIL_FADE_LEAD 420.0f
+#define DETAIL_FADE_MS 300.0f
 
 static UINT32 last_dot_color = COLOR_WHITE;
 

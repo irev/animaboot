@@ -3,17 +3,17 @@
 #include "animaboot/gfx/draw.h"
 #include "animaboot/widgets.h"
 
-#define HEADING_OFFSET       0.018f
-#define ROW_GAP              6.0f
-#define ROW_RADIUS           0.012f
-#define ROW_HIGHLIGHT_ALPHA  46
-#define ROW_DIM_ALPHA        170
-#define ROW_TEXT_INDENT      0.03f
-#define ROW_SLIDE_DISTANCE   0.04f
-#define ACCENT_BAR_WIDTH     0.005f
-#define STAGGER_SPEED        1.6f
-#define STAGGER_DELAY        0.1f
-#define BASELINE_SHIFT       0.38f
+#define HEADING_OFFSET 0.018f
+#define ROW_GAP 6.0f
+#define ROW_RADIUS 0.012f
+#define ROW_HIGHLIGHT_ALPHA 46
+#define ROW_DIM_ALPHA 170
+#define ROW_TEXT_INDENT 0.03f
+#define ROW_SLIDE_DISTANCE 0.04f
+#define ACCENT_BAR_WIDTH 0.005f
+#define STAGGER_SPEED 1.6f
+#define STAGGER_DELAY 0.1f
+#define BASELINE_SHIFT 0.38f
 
 static int row_is_visible(const UiOptionList *list, float row_y)
 {

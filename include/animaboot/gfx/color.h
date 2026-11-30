@@ -10,7 +10,7 @@
 
 #define COLOR_WHITE 0xffffff
 #define COLOR_BLACK 0x000000
-#define COLOR_INK   0x111111
+#define COLOR_INK 0x111111
 
 #define ALPHA_OPAQUE 256
 

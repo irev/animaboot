@@ -1,0 +1,21 @@
+# AnimaBoot C style — codifies the existing layout (minimal-diff formalization):
+# 4-space indent, function braces on their own line (Allman) but statement
+# braces attached (K&R) = "Linux" brace style, pointers bind to the name.
+Language:        Cpp
+BasedOnStyle:    LLVM
+IndentWidth:     4
+TabWidth:        4
+UseTab:          Never
+ColumnLimit:     0
+BreakBeforeBraces: Linux
+BreakBeforeBinaryOperators: NonAssignment
+PointerAlignment: Right
+AlignAfterOpenBracket: Align
+IndentCaseLabels: false
+AllowShortIfStatementsOnASingleLine: false
+AllowShortLoopsOnASingleLine: false
+AllowShortFunctionsOnASingleLine: false
+AllowShortBlocksOnASingleLine: false
+SpaceAfterCStyleCast: false
+KeepEmptyLinesAtTheStartOfBlocks: false
+SortIncludes: false

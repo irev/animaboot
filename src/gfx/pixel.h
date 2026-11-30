@@ -4,8 +4,8 @@
 #include "animaboot/gfx/image.h"
 
 #define PIXEL_ALPHA_MASK 0xff000000
-#define PIXEL_RB_MASK    0x00ff00ff
-#define PIXEL_G_MASK     0x0000ff00
+#define PIXEL_RB_MASK 0x00ff00ff
+#define PIXEL_G_MASK 0x0000ff00
 
 static inline int clamp_int(int value, int low, int high)
 {
@@ -35,7 +35,7 @@ static inline UINT32 pixel_lerp(UINT32 from, UINT32 to, UINT32 amount)
     UINT32 inverse = 256 - amount;
     UINT32 red_blue = (from & PIXEL_RB_MASK) * inverse + (to & PIXEL_RB_MASK) * amount;
     UINT32 alpha_green = ((from >> 8) & PIXEL_RB_MASK) * inverse
-                       + ((to >> 8) & PIXEL_RB_MASK) * amount;
+                         + ((to >> 8) & PIXEL_RB_MASK) * amount;
 
     red_blue = (red_blue >> 8) & PIXEL_RB_MASK;
     alpha_green = alpha_green & 0xff00ff00;

@@ -2,16 +2,16 @@
 
 #include "gfx/font_table.h"
 
-#define HEADER_SIZE       12
-#define RECORD_SIZE       16
-#define HEAD_MIN_SIZE     54
-#define HHEA_MIN_SIZE     36
-#define MAXP_MIN_SIZE     6
-#define LOCA_FORMAT_AT    50
-#define GLYPH_COUNT_AT    4
-#define METRIC_COUNT_AT   34
-#define ASCENT_AT         4
-#define DESCENT_AT        6
+#define HEADER_SIZE 12
+#define RECORD_SIZE 16
+#define HEAD_MIN_SIZE 54
+#define HHEA_MIN_SIZE 36
+#define MAXP_MIN_SIZE 6
+#define LOCA_FORMAT_AT 50
+#define GLYPH_COUNT_AT 4
+#define METRIC_COUNT_AT 34
+#define ASCENT_AT 4
+#define DESCENT_AT 6
 #define HEAD_ADJUSTMENT_AT 8
 
 typedef FontTable Table;
@@ -22,7 +22,7 @@ typedef FontTable Table;
 static int same_tag(const unsigned char *bytes, const char *tag)
 {
     return bytes[0] == (unsigned char)tag[0] && bytes[1] == (unsigned char)tag[1]
-        && bytes[2] == (unsigned char)tag[2] && bytes[3] == (unsigned char)tag[3];
+           && bytes[2] == (unsigned char)tag[2] && bytes[3] == (unsigned char)tag[3];
 }
 
 static UINT32 table_count(const unsigned char *data, UINT32 offset)
@@ -197,5 +197,5 @@ int font_check(const unsigned char *data, int size, int offset)
     loca_format = read16(head.data + LOCA_FORMAT_AT);
 
     return loca_format <= 1 && check_metrics(&hhea, &hmtx, glyphs)
-        && check_outlines(&loca, &glyf, glyphs, loca_format == 1);
+           && check_outlines(&loca, &glyf, glyphs, loca_format == 1);
 }

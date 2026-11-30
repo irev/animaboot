@@ -8,40 +8,40 @@
  * change, like a real board.
  */
 
-#define DEP_SKY     0x4fb3ff
-#define DEP_TEXT    0xf2f2ee
-#define DEP_DIM     0xc9ccd1
-#define DEP_MUTED   0x9aa0a8
-#define DEP_LABEL   0x6f7680
-#define DEP_CELL    0x202329
-#define DEP_SPLIT   0x0b0c0f
-#define DEP_RULE    0x262a31
-#define DEP_DELAY   0xff8a65
+#define DEP_SKY 0x4fb3ff
+#define DEP_TEXT 0xf2f2ee
+#define DEP_DIM 0xc9ccd1
+#define DEP_MUTED 0x9aa0a8
+#define DEP_LABEL 0x6f7680
+#define DEP_CELL 0x202329
+#define DEP_SPLIT 0x0b0c0f
+#define DEP_RULE 0x262a31
+#define DEP_DELAY 0xff8a65
 
-#define NAME_CELLS      12
-#define KERNEL_CELLS    9
-#define STATUS_CELLS    9
-#define GATE_CELLS      2
-#define CLOCK_CELLS     8
-#define COUNT_CELLS     2
-#define TEXT_CELLS      16
+#define NAME_CELLS 12
+#define KERNEL_CELLS 9
+#define STATUS_CELLS 9
+#define GATE_CELLS 2
+#define CLOCK_CELLS 8
+#define COUNT_CELLS 2
+#define TEXT_CELLS 16
 
-#define LEFT            70.0f
-#define RIGHT           1210.0f
-#define LOGO_X          80.0f
-#define NAME_X          130.0f
-#define KERNEL_X        560.0f
-#define STATUS_X        830.0f
-#define GATE_X          1124.0f
-#define BOARD_TOP       200.0f
-#define BOARD_BOTTOM    630.0f
-#define ROW_MAX         70.0f
-#define CELL_GAP        3.0f
-#define FOOTER_Y        682.0f
+#define LEFT 70.0f
+#define RIGHT 1210.0f
+#define LOGO_X 80.0f
+#define NAME_X 130.0f
+#define KERNEL_X 560.0f
+#define STATUS_X 830.0f
+#define GATE_X 1124.0f
+#define BOARD_TOP 200.0f
+#define BOARD_BOTTOM 630.0f
+#define ROW_MAX 70.0f
+#define CELL_GAP 3.0f
+#define FOOTER_Y 682.0f
 
-#define FLIP_MS         70.0f
-#define INTRO_ROW_MS    90.0f
-#define INTRO_FLIP_MS   650.0f
+#define FLIP_MS 70.0f
+#define INTRO_ROW_MS 90.0f
+#define INTRO_FLIP_MS 650.0f
 
 typedef struct {
     float width;
@@ -272,12 +272,7 @@ static const char *status_text(const Entry *entry, const ThemeFrame *frame, int 
 static void paint_plane(Image *image, float center_x, float center_y, float size, UINT32 color)
 {
     static const float outline[][2] = {
-        { 0.00f, -1.00f }, { 0.09f, -0.85f }, { 0.09f, -0.25f }, { 0.85f, 0.15f },
-        { 0.85f, 0.30f }, { 0.09f, 0.08f }, { 0.09f, 0.60f }, { 0.32f, 0.78f },
-        { 0.32f, 0.90f }, { 0.00f, 0.82f }, { -0.32f, 0.90f }, { -0.32f, 0.78f },
-        { -0.09f, 0.60f }, { -0.09f, 0.08f }, { -0.85f, 0.30f }, { -0.85f, 0.15f },
-        { -0.09f, -0.25f }, { -0.09f, -0.85f }
-    };
+        {0.00f, -1.00f}, {0.09f, -0.85f}, {0.09f, -0.25f}, {0.85f, 0.15f}, {0.85f, 0.30f}, {0.09f, 0.08f}, {0.09f, 0.60f}, {0.32f, 0.78f}, {0.32f, 0.90f}, {0.00f, 0.82f}, {-0.32f, 0.90f}, {-0.32f, 0.78f}, {-0.09f, 0.60f}, {-0.09f, 0.08f}, {-0.85f, 0.30f}, {-0.85f, 0.15f}, {-0.09f, -0.25f}, {-0.09f, -0.85f}};
     Point points[18];
     float turn = 0.7071f;
     int i;
@@ -310,8 +305,7 @@ static void paint_header(Image *backdrop, const Image *screen)
     kit_text_right(backdrop, &board.label, kit_x(screen, RIGHT), (int)(y + board.label.ascent),
                    "LOCAL TIME", DEP_MUTED, 256);
     draw_empty_cells(backdrop, &board.clock,
-                     kit_x(screen, RIGHT) - CLOCK_CELLS * cell_step(&board.clock) +
-                         (cell_step(&board.clock) - board.clock.width),
+                     kit_x(screen, RIGHT) - CLOCK_CELLS * cell_step(&board.clock) + (cell_step(&board.clock) - board.clock.width),
                      y + kit_s(screen, 24), CLOCK_CELLS, 256);
 }
 
@@ -403,8 +397,7 @@ static void departures_load(const ThemeContext *context)
     size_cells(&board.small, context->font_bold, board.row_height * 0.5f);
     size_cells(&board.clock, context->font_bold, kit_s(screen, 36));
 
-    board.footer_cells_x = kit_x(screen, LEFT + 30) + text_width(&board.text, "NOW BOARDING") +
-                           kit_s(screen, 16);
+    board.footer_cells_x = kit_x(screen, LEFT + 30) + text_width(&board.text, "NOW BOARDING") + kit_s(screen, 16);
 
     kit_glow_sprite(&board.glow);
     build_backdrop(context);
@@ -497,8 +490,7 @@ static void draw_clock(const ThemeContext *context, const ThemeFrame *frame, int
     fit_cells(cells, text, CLOCK_CELLS, 1);
 
     draw_flaps(screen, &board.clock,
-               kit_x(screen, RIGHT) - CLOCK_CELLS * cell_step(&board.clock) +
-                   (cell_step(&board.clock) - board.clock.width),
+               kit_x(screen, RIGHT) - CLOCK_CELLS * cell_step(&board.clock) + (cell_step(&board.clock) - board.clock.width),
                kit_y(screen, 46) + kit_s(screen, 24), cells, intro_settled(frame, 0), 7u,
                frame->now, DEP_TEXT, alpha);
 }
@@ -569,7 +561,7 @@ static void departures_render(const ThemeContext *context, const ThemeFrame *fra
 {
     Image *screen = context->screen;
     KitFade fade = kit_fade(frame);
-    UiHintStyle hints = { &board.hint, DEP_MUTED, 0 };
+    UiHintStyle hints = {&board.hint, DEP_MUTED, 0};
     int i;
 
     kit_draw_backdrop(screen, &board.backdrop);
@@ -590,8 +582,8 @@ static void departures_render(const ThemeContext *context, const ThemeFrame *fra
     kit_intro_blackout(screen, frame);
 }
 
-static const EditColors departures_edit = { 0x15181d, 0x0d0f12, DEP_SKY, DEP_TEXT, DEP_MUTED,
-                                            EDIT_FRAME_CARD };
+static const EditColors departures_edit = {0x15181d, 0x0d0f12, DEP_SKY, DEP_TEXT, DEP_MUTED,
+                                           EDIT_FRAME_CARD};
 
 const Theme departures_theme = {
     .name = "departures",
@@ -600,5 +592,4 @@ const Theme departures_theme = {
     .down_opens_list = 0,
     .edit = &departures_edit,
     .load = departures_load,
-    .render = departures_render
-};
+    .render = departures_render};

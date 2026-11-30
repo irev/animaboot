@@ -112,7 +112,7 @@ static void draw_strip(Image *destination, const Image *source, const Strip *str
 void draw_image_perspective(Image *destination, const Image *source, float x, float center_y,
                             float width, float left_height, float right_height, int alpha)
 {
-    Strip strip = { x, center_y, width, left_height, right_height };
+    Strip strip = {x, center_y, width, left_height, right_height};
 
     draw_strip(destination, source, &strip, 0.0f, 0.0f, alpha);
 }
@@ -121,7 +121,7 @@ void draw_image_reflection(Image *destination, const Image *source, float x, flo
                            float width, float left_height, float right_height, float gap,
                            float length, int alpha)
 {
-    Strip strip = { x, center_y, width, left_height, right_height };
+    Strip strip = {x, center_y, width, left_height, right_height};
 
     if (length <= 0.0f) {
         return;

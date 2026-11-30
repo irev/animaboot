@@ -3,11 +3,11 @@
 #include "gfx/png.h"
 #include "lib/str.h"
 
-#define THEME_DIR     "usr/share/plymouth/themes/animaboot"
-#define MODE_DIR      0040755
-#define MODE_FILE     0100644
-#define CPIO_HEADER   110
-#define DOT_SIZE      64
+#define THEME_DIR "usr/share/plymouth/themes/animaboot"
+#define MODE_DIR 0040755
+#define MODE_FILE 0100644
+#define CPIO_HEADER 110
+#define DOT_SIZE 64
 
 typedef struct {
     UINT8 *out;

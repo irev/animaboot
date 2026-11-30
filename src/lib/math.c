@@ -75,8 +75,7 @@ static double sin_taylor(double x)
 {
     double x2 = x * x;
 
-    return x * (1.0 - x2 / 6.0 * (1.0 - x2 / 20.0 * (1.0 - x2 / 42.0
-               * (1.0 - x2 / 72.0 * (1.0 - x2 / 110.0)))));
+    return x * (1.0 - x2 / 6.0 * (1.0 - x2 / 20.0 * (1.0 - x2 / 42.0 * (1.0 - x2 / 72.0 * (1.0 - x2 / 110.0)))));
 }
 
 double math_sin(double x)
@@ -101,8 +100,7 @@ static double atan_unit(double x)
 {
     double x2 = x * x;
 
-    return x * (0.9998660 + x2 * (-0.3302995 + x2 * (0.1801410
-               + x2 * (-0.0851330 + x2 * 0.0208351))));
+    return x * (0.9998660 + x2 * (-0.3302995 + x2 * (0.1801410 + x2 * (-0.0851330 + x2 * 0.0208351))));
 }
 
 double math_atan2(double y, double x)

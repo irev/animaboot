@@ -29,7 +29,7 @@ void nav_init(AppState *app, float now)
     tween_init(&app->edit, 0.0f, ANIMABOOT_FOCUS_MS);
 
     app->countdown_active = app->config.timeout_seconds > 0
-                         && entry_is_system(&app->entries.items[index]);
+                            && entry_is_system(&app->entries.items[index]);
     app->countdown_deadline = now + ANIMABOOT_INTRO_MS + app->config.timeout_seconds * 1000.0f;
 }
 

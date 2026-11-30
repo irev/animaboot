@@ -5,7 +5,7 @@
 #include "lib/memory.h"
 
 #define FIRST_GLYPH ' '
-#define LAST_GLYPH  '~'
+#define LAST_GLYPH '~'
 
 /*
  * stb_truetype rasterizes a bitmap up to 64 pixels wide with a scanline on
@@ -13,7 +13,7 @@
  * therefore drawn in strips of at most this width.
  */
 #define STRIP_WIDTH 64
-#define FLATNESS    0.35f
+#define FLATNESS 0.35f
 
 /* No text AnimaBoot draws needs a larger glyph; a font that asks for one is wrong. */
 #define GLYPH_SIZE_MAX 2048

@@ -8,34 +8,34 @@
  * the sides, and all of them reflect on a dark floor.
  */
 
-#define GALLERY_TEXT    0xeef0f4
-#define GALLERY_MUTED   0x9ea3ad
-#define GALLERY_DOT     0x4a4e57
-#define GALLERY_TITLES  3
+#define GALLERY_TEXT 0xeef0f4
+#define GALLERY_MUTED 0x9ea3ad
+#define GALLERY_DOT 0x4a4e57
+#define GALLERY_TITLES 3
 
-#define CARD_WIDTH      520.0f
-#define CARD_HEIGHT     292.0f
-#define CARD_TOP        92.0f
-#define CARD_RADIUS     18.0f
-#define LIST_LIFT       60.0f
+#define CARD_WIDTH 520.0f
+#define CARD_HEIGHT 292.0f
+#define CARD_TOP 92.0f
+#define CARD_RADIUS 18.0f
+#define LIST_LIFT 60.0f
 
-#define SIDE_WIDTH      0.42f
-#define SIDE_NEAR       0.80f
-#define SIDE_FAR        0.60f
-#define SIDE_OFFSET     395.0f
-#define FAR_STEP        150.0f
-#define FAR_SHRINK      0.08f
-#define VISIBLE_RANGE   2.6f
+#define SIDE_WIDTH 0.42f
+#define SIDE_NEAR 0.80f
+#define SIDE_FAR 0.60f
+#define SIDE_OFFSET 395.0f
+#define FAR_STEP 150.0f
+#define FAR_SHRINK 0.08f
+#define VISIBLE_RANGE 2.6f
 
-#define REFLECTION_GAP    8.0f
+#define REFLECTION_GAP 8.0f
 #define REFLECTION_LENGTH 0.42f
-#define REFLECTION_ALPHA  70
+#define REFLECTION_ALPHA 70
 
-#define TITLE_Y         548.0f
-#define DETAIL_Y        584.0f
-#define BUTTON_Y        608.0f
-#define BUTTON_HEIGHT   46.0f
-#define DOTS_Y          690.0f
+#define TITLE_Y 548.0f
+#define DETAIL_Y 584.0f
+#define BUTTON_Y 608.0f
+#define BUTTON_HEIGHT 46.0f
+#define DOTS_Y 690.0f
 
 typedef struct {
     Face label;
@@ -173,8 +173,7 @@ static CardPose card_pose(const Image *screen, const ThemeFrame *frame, int inde
 static void draw_cards(const ThemeContext *context, const ThemeFrame *frame, int alpha)
 {
     Image *screen = context->screen;
-    float center_y = kit_y(screen, CARD_TOP) + kit_s(screen, CARD_HEIGHT) / 2 -
-                     frame->list * kit_s(screen, LIST_LIFT);
+    float center_y = kit_y(screen, CARD_TOP) + kit_s(screen, CARD_HEIGHT) / 2 - frame->list * kit_s(screen, LIST_LIFT);
     int order[ANIMABOOT_MAX_ENTRIES];
     int count = context->entry_count;
     int i;
@@ -213,8 +212,7 @@ static void draw_cards(const ThemeContext *context, const ThemeFrame *frame, int
         if (index == frame->selected) {
             draw_round_rect(screen, pose.x, center_y - pose.left_height / 2, pose.width,
                             pose.left_height, kit_s(screen, CARD_RADIUS), 1.2f, COLOR_WHITE,
-                            (int)(pose.alpha * 50 / 256 *
-                                  clampf((kit_weight(frame, index) - 0.8f) * 5.0f, 0.0f, 1.0f)));
+                            (int)(pose.alpha * 50 / 256 * clampf((kit_weight(frame, index) - 0.8f) * 5.0f, 0.0f, 1.0f)));
         }
     }
 }
@@ -309,7 +307,7 @@ static void gallery_render(const ThemeContext *context, const ThemeFrame *frame)
 {
     Image *screen = context->screen;
     KitFade fade = kit_fade(frame);
-    UiHintStyle hints = { &gallery.hint, GALLERY_MUTED, 0 };
+    UiHintStyle hints = {&gallery.hint, GALLERY_MUTED, 0};
     UiClock clock;
 
     kit_draw_backdrop(screen, &gallery.backdrop);
@@ -335,8 +333,8 @@ static void gallery_render(const ThemeContext *context, const ThemeFrame *frame)
     kit_intro_blackout(screen, frame);
 }
 
-static const EditColors gallery_edit = { 0x16171b, 0x0c0c0e, UI_ENTRY_ACCENT, GALLERY_TEXT,
-                                         GALLERY_MUTED, EDIT_FRAME_CARD };
+static const EditColors gallery_edit = {0x16171b, 0x0c0c0e, UI_ENTRY_ACCENT, GALLERY_TEXT,
+                                        GALLERY_MUTED, EDIT_FRAME_CARD};
 
 const Theme gallery_theme = {
     .name = "gallery",
@@ -345,5 +343,4 @@ const Theme gallery_theme = {
     .down_opens_list = 0,
     .edit = &gallery_edit,
     .load = gallery_load,
-    .render = gallery_render
-};
+    .render = gallery_render};

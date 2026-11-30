@@ -8,11 +8,11 @@
 #include "core/navigation.h"
 #include "lib/str.h"
 
-#define EDIT_CTRL_R        0x12
-#define EDIT_MAX_LINES     4
-#define EDIT_DIM           140
-#define EDIT_CURSOR_BLINK  530.0f
-#define EDIT_NOTE          "Only this boot uses the changes. Nothing is saved."
+#define EDIT_CTRL_R 0x12
+#define EDIT_MAX_LINES 4
+#define EDIT_DIM 140
+#define EDIT_CURSOR_BLINK 530.0f
+#define EDIT_NOTE "Only this boot uses the changes. Nothing is saved."
 
 typedef struct {
     Face heading;
@@ -44,8 +44,7 @@ typedef struct {
 } EditorLayout;
 
 static const EditColors default_colors = {
-    0x1b1a20, 0x111014, 0xffffff, 0xffffff, 0xa8a6b0, EDIT_FRAME_CARD
-};
+    0x1b1a20, 0x111014, 0xffffff, 0xffffff, 0xa8a6b0, EDIT_FRAME_CARD};
 
 static EditorFaces faces;
 
@@ -87,7 +86,7 @@ int editor_can_open(const AppState *app)
     const Entry *entry = &app->entries.items[app->selected];
 
     return app->config.allow_edit && !app->launching && !app->edit_open
-        && launcher_boots_direct(entry, editor_kernel(app));
+           && launcher_boots_direct(entry, editor_kernel(app));
 }
 
 static void load_text(AppState *app)
@@ -363,7 +362,7 @@ static void draw_text_lines(const EditorLayout *layout, const AppState *app, flo
 static void draw_footer(const EditorLayout *layout)
 {
     float s = layout->scale;
-    UiHintStyle hints = { note_face(layout), layout->colors->muted, 0 };
+    UiHintStyle hints = {note_face(layout), layout->colors->muted, 0};
     float x = layout->field_x;
     int note_baseline = (int)(layout->field_y + layout->field_height + 40 * s);
     int hint_baseline = (int)(layout->y + layout->height - 36 * s);

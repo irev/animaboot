@@ -1,15 +1,15 @@
 #include "animaboot/theme_kit.h"
 
-#define PICKER_MINT    0x3ddc97
-#define PICKER_TEXT    0xeafff5
-#define PICKER_ROW     0xeceef0
-#define PICKER_SOFT    0xc8d2ce
-#define PICKER_TOP     0x1a1c20
-#define PICKER_BOTTOM  0x0d0e10
-#define PICKER_TITLES  3
-#define PICKER_SIZES   4
+#define PICKER_MINT 0x3ddc97
+#define PICKER_TEXT 0xeafff5
+#define PICKER_ROW 0xeceef0
+#define PICKER_SOFT 0xc8d2ce
+#define PICKER_TOP 0x1a1c20
+#define PICKER_BOTTOM 0x0d0e10
+#define PICKER_TITLES 3
+#define PICKER_SIZES 4
 #define PICKER_SPACING 92.0f
-#define PICKER_REACH   3.2f
+#define PICKER_REACH 3.2f
 
 typedef struct {
     Face titles[PICKER_TITLES];
@@ -171,7 +171,7 @@ static void picker_render(const ThemeContext *context, const ThemeFrame *frame)
 {
     Image *screen = context->screen;
     KitFade fade = kit_fade(frame);
-    UiHintStyle hints = { &picker.hint, PICKER_SOFT, 0 };
+    UiHintStyle hints = {&picker.hint, PICKER_SOFT, 0};
     UiClock clock;
 
     kit_draw_backdrop(screen, &picker.backdrop);
@@ -198,7 +198,7 @@ static void picker_render(const ThemeContext *context, const ThemeFrame *frame)
     kit_intro_blackout(screen, frame);
 }
 
-static const EditColors picker_edit = { 0x1a1c20, 0x0d0e10, 0x3ddc97, 0xeafff5, 0x9fb0a9, EDIT_FRAME_CARD };
+static const EditColors picker_edit = {0x1a1c20, 0x0d0e10, 0x3ddc97, 0xeafff5, 0x9fb0a9, EDIT_FRAME_CARD};
 
 const Theme picker_wheel_theme = {
     .name = "picker-wheel",
@@ -207,5 +207,4 @@ const Theme picker_wheel_theme = {
     .down_opens_list = 0,
     .edit = &picker_edit,
     .load = picker_load,
-    .render = picker_render
-};
+    .render = picker_render};

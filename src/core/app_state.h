@@ -9,7 +9,7 @@
 #include "core/tween.h"
 
 #define APP_MESSAGE_MAX 96
-#define APP_EDIT_MAX    ((int)sizeof(((Kernel *)0)->cmdline))
+#define APP_EDIT_MAX ((int)sizeof(((Kernel *)0)->cmdline))
 
 typedef struct {
     Image screen;

@@ -1,6 +1,6 @@
 #include "themes/accordion/accordion.h"
 
-#define EXPANDED_SHARE      0.52f
+#define EXPANDED_SHARE 0.52f
 #define MAX_COLLAPSED_SHARE 0.16f
 
 typedef struct {

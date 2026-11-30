@@ -21,7 +21,7 @@ typedef struct {
  * Rows of a still frame that hold the splash title, as fractions of its
  * height. assets/plymouth/template/animaboot.script uses the same numbers.
  */
-#define PLYMOUTH_TITLE_TOP    0.51f
+#define PLYMOUTH_TITLE_TOP 0.51f
 #define PLYMOUTH_TITLE_HEIGHT 0.125f
 
 int plymouth_overlay_build(PlymouthOverlay *overlay, const Image *still, UINT32 dot_color);

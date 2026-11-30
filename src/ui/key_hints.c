@@ -2,12 +2,12 @@
 #include "animaboot/gfx/draw.h"
 #include "animaboot/widgets.h"
 
-#define KEY_CAP_PADDING     9.0f
-#define KEY_CAP_SPACING     10.0f
-#define KEY_CAP_RADIUS      6.0f
-#define KEY_CAP_BORDER      1.6f
+#define KEY_CAP_PADDING 9.0f
+#define KEY_CAP_SPACING 10.0f
+#define KEY_CAP_RADIUS 6.0f
+#define KEY_CAP_BORDER 1.6f
 #define KEY_CAP_BORDER_ALPHA 200
-#define ARROW_SPACING       14.0f
+#define ARROW_SPACING 14.0f
 
 static void hint_text(Image *screen, const UiHintStyle *style, float x, int baseline,
                       const char *label, int alpha)

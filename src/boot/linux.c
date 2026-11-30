@@ -9,7 +9,7 @@
 #include "lib/str.h"
 
 #define MAX_INITRD_PARTS 4
-#define INITRD_PATH_MAX  160
+#define INITRD_PATH_MAX 160
 
 typedef struct {
     char paths[MAX_INITRD_PARTS][INITRD_PATH_MAX];

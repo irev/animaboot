@@ -2,13 +2,13 @@
 
 #include "lib/str.h"
 
-#define SIDE_LOGO_SHARE    0.42f
-#define SIDE_LOGO_MAX      0.085f
-#define SIDE_LOGO_Y        0.38f
-#define SIDE_LOGO_ALPHA    225
-#define SIDE_TITLE_BOTTOM  0.93f
-#define SIDE_TITLE_ALPHA   215
-#define SIDE_SHADOW_ALPHA  90
+#define SIDE_LOGO_SHARE 0.42f
+#define SIDE_LOGO_MAX 0.085f
+#define SIDE_LOGO_Y 0.38f
+#define SIDE_LOGO_ALPHA 225
+#define SIDE_TITLE_BOTTOM 0.93f
+#define SIDE_TITLE_ALPHA 215
+#define SIDE_SHADOW_ALPHA 90
 #define SIDE_SHADOW_OFFSET 2
 
 static void draw_side_logo(Image *screen, const Entry *entry,

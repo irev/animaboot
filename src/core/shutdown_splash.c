@@ -8,7 +8,7 @@
 #include "lib/str.h"
 
 #define SPLASH_DIR "shutdown"
-#define STAMP_MAX  96
+#define STAMP_MAX 96
 
 static void file_name(char *output, int capacity, const Entry *entry, const char *suffix)
 {

@@ -16,7 +16,7 @@
  * "failed" when a boot finds "trying" left by an attempt that never got that
  * far. Deleting the file tries again.
  */
-#define WC_STATE_FILE   "wc.state"
+#define WC_STATE_FILE "wc.state"
 #define WC_CONFIRM_FRAMES 60
 
 static EFI_GRAPHICS_OUTPUT_PROTOCOL *gop;

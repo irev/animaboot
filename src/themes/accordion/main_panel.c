@@ -1,25 +1,25 @@
 #include "themes/accordion/accordion.h"
 
-#define CONTENT_LEFT        0.065f
-#define CONTENT_RIGHT       0.05f
-#define CONTENT_SLIDE       0.04f
-#define LOGO_SIZE           0.15f
-#define LOGO_Y              0.22f
-#define LOGO_LIST_SHIFT     0.06f
-#define LETTER_LIFT         0.02f
-#define TITLE_BASELINE      0.535f
-#define TITLE_LIST_SHIFT    0.09f
-#define TITLE_NUDGE         0.006f
-#define SUBTITLE_BASELINE   0.6f
-#define SUBTITLE_COLOR      0xe8e4ee
-#define BUTTON_Y            0.655f
-#define BUTTON_HEIGHT       0.068f
-#define BUTTON_SPACING      0.02f
-#define LIST_TOP            0.53f
-#define LIST_DROP           0.05f
-#define LIST_ROW_HEIGHT     0.056f
-#define STATUS_BASELINE     0.82f
-#define STATUS_ALPHA        210
+#define CONTENT_LEFT 0.065f
+#define CONTENT_RIGHT 0.05f
+#define CONTENT_SLIDE 0.04f
+#define LOGO_SIZE 0.15f
+#define LOGO_Y 0.22f
+#define LOGO_LIST_SHIFT 0.06f
+#define LETTER_LIFT 0.02f
+#define TITLE_BASELINE 0.535f
+#define TITLE_LIST_SHIFT 0.09f
+#define TITLE_NUDGE 0.006f
+#define SUBTITLE_BASELINE 0.6f
+#define SUBTITLE_COLOR 0xe8e4ee
+#define BUTTON_Y 0.655f
+#define BUTTON_HEIGHT 0.068f
+#define BUTTON_SPACING 0.02f
+#define LIST_TOP 0.53f
+#define LIST_DROP 0.05f
+#define LIST_ROW_HEIGHT 0.056f
+#define STATUS_BASELINE 0.82f
+#define STATUS_ALPHA 210
 
 typedef struct {
     Image *screen;

@@ -3,14 +3,14 @@
 #include "lib/math.h"
 #include "lib/str.h"
 
-#define HONEY        0xffb627
-#define HONEY_LIGHT  0xffcf6e
-#define HONEY_PALE   0xffd98a
-#define HONEY_CREAM  0xfff3d6
-#define HONEY_DARK   0x2a1a02
-#define HONEY_CELL   0x2a1f0b
+#define HONEY 0xffb627
+#define HONEY_LIGHT 0xffcf6e
+#define HONEY_PALE 0xffd98a
+#define HONEY_CREAM 0xfff3d6
+#define HONEY_DARK 0x2a1a02
+#define HONEY_CELL 0x2a1f0b
 #define HONEY_TITLES 3
-#define HONEY_SLOTS  19
+#define HONEY_SLOTS 19
 
 typedef struct {
     float column;
@@ -35,10 +35,7 @@ static HoneycombTheme honeycomb;
 static float cell_scale = 1.0f;
 
 static const HexSlot hex_slots[HONEY_SLOTS] = {
-    { 0, 0 }, { 1, 0 }, { 0.5f, 1 }, { -0.5f, 1 }, { -1, 0 }, { -0.5f, -1 }, { 0.5f, -1 },
-    { 2, 0 }, { 1.5f, 1 }, { 1, 2 }, { 0, 2 }, { -1, 2 }, { -1.5f, 1 }, { -2, 0 },
-    { -1.5f, -1 }, { -1, -2 }, { 0, -2 }, { 1, -2 }, { 1.5f, -1 }
-};
+    {0, 0}, {1, 0}, {0.5f, 1}, {-0.5f, 1}, {-1, 0}, {-0.5f, -1}, {0.5f, -1}, {2, 0}, {1.5f, 1}, {1, 2}, {0, 2}, {-1, 2}, {-1.5f, 1}, {-2, 0}, {-1.5f, -1}, {-1, -2}, {0, -2}, {1, -2}, {1.5f, -1}};
 
 static float cell_radius(const Image *screen)
 {
@@ -256,7 +253,7 @@ static void honeycomb_render(const ThemeContext *context, const ThemeFrame *fram
 {
     Image *screen = context->screen;
     KitFade fade = kit_fade(frame);
-    UiHintStyle hints = { &honeycomb.hint, HONEY_PALE, 0 };
+    UiHintStyle hints = {&honeycomb.hint, HONEY_PALE, 0};
     UiClock clock;
 
     cell_scale = 1.0f;
@@ -287,7 +284,7 @@ static void honeycomb_render(const ThemeContext *context, const ThemeFrame *fram
     kit_intro_blackout(screen, frame);
 }
 
-static const EditColors honeycomb_edit = { 0x2a1f0b, 0x1a1306, 0xffb627, 0xfff3d6, 0xcdb582, EDIT_FRAME_CARD };
+static const EditColors honeycomb_edit = {0x2a1f0b, 0x1a1306, 0xffb627, 0xfff3d6, 0xcdb582, EDIT_FRAME_CARD};
 
 const Theme honeycomb_theme = {
     .name = "honeycomb",
@@ -296,5 +293,4 @@ const Theme honeycomb_theme = {
     .down_opens_list = 1,
     .edit = &honeycomb_edit,
     .load = honeycomb_load,
-    .render = honeycomb_render
-};
+    .render = honeycomb_render};

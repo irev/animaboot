@@ -2,11 +2,11 @@
 
 #include "lib/str.h"
 
-#define CINEMA_GOLD   0xf5b301
-#define CINEMA_LIGHT  0xfff4dc
-#define CINEMA_WARM   0xffe6be
-#define CINEMA_PALE   0xffd27a
-#define CINEMA_TILE   0x28160a
+#define CINEMA_GOLD 0xf5b301
+#define CINEMA_LIGHT 0xfff4dc
+#define CINEMA_WARM 0xffe6be
+#define CINEMA_PALE 0xffd27a
+#define CINEMA_TILE 0x28160a
 #define CINEMA_TITLES 3
 
 typedef struct {
@@ -203,7 +203,7 @@ static void cinema_render(const ThemeContext *context, const ThemeFrame *frame)
 {
     Image *screen = context->screen;
     KitFade fade = kit_fade(frame);
-    UiHintStyle hints = { &cinema.hint, CINEMA_WARM, 0 };
+    UiHintStyle hints = {&cinema.hint, CINEMA_WARM, 0};
     float hints_x = kit_x(screen, 80);
     float strip_left = hints_x + widest_hints(context, frame, &hints) + kit_s(screen, 32);
     char clock[16];
@@ -228,7 +228,7 @@ static void cinema_render(const ThemeContext *context, const ThemeFrame *frame)
     kit_intro_blackout(screen, frame);
 }
 
-static const EditColors cinema_edit = { 0x1a0f07, 0x0e0703, 0xf5b301, 0xfff4dc, 0xc9b48c, EDIT_FRAME_CARD };
+static const EditColors cinema_edit = {0x1a0f07, 0x0e0703, 0xf5b301, 0xfff4dc, 0xc9b48c, EDIT_FRAME_CARD};
 
 const Theme cinema_theme = {
     .name = "cinema",
@@ -237,5 +237,4 @@ const Theme cinema_theme = {
     .down_opens_list = 1,
     .edit = &cinema_edit,
     .load = cinema_load,
-    .render = cinema_render
-};
+    .render = cinema_render};

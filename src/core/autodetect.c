@@ -16,26 +16,25 @@ typedef struct {
 } ScanContext;
 
 static const KnownLoader known_loaders[] = {
-    { "microsoft",   "Windows",       "windows" },
-    { "ubuntu",      "Ubuntu",        "ubuntu" },
-    { "debian",      "Debian",        "debian" },
-    { "fedora",      "Fedora",        "fedora" },
-    { "opensuse",    "openSUSE",      "opensuse" },
-    { "arch",        "Arch Linux",    "arch" },
-    { "manjaro",     "Manjaro",       "manjaro" },
-    { "endeavouros", "EndeavourOS",   "endeavouros" },
-    { "centos",      "CentOS",        "centos" },
-    { "redhat",      "Red Hat",       "rhel" },
-    { "rocky",       "Rocky Linux",   "rocky" },
-    { "kali",        "Kali Linux",    "kali" },
-    { "zorin",       "Zorin OS",      "zorin" },
-    { "gentoo",      "Gentoo",        "gentoo" },
-    { "void",        "Void Linux",    "void" },
-    { "nixos",       "NixOS",         "nixos" },
-    { "systemd",     "systemd-boot",  "systemd-boot" },
-    { "refind",      "rEFInd",        "refind" },
-    { "grub",        "Linux",         "linux" }
-};
+    {"microsoft", "Windows", "windows"},
+    {"ubuntu", "Ubuntu", "ubuntu"},
+    {"debian", "Debian", "debian"},
+    {"fedora", "Fedora", "fedora"},
+    {"opensuse", "openSUSE", "opensuse"},
+    {"arch", "Arch Linux", "arch"},
+    {"manjaro", "Manjaro", "manjaro"},
+    {"endeavouros", "EndeavourOS", "endeavouros"},
+    {"centos", "CentOS", "centos"},
+    {"redhat", "Red Hat", "rhel"},
+    {"rocky", "Rocky Linux", "rocky"},
+    {"kali", "Kali Linux", "kali"},
+    {"zorin", "Zorin OS", "zorin"},
+    {"gentoo", "Gentoo", "gentoo"},
+    {"void", "Void Linux", "void"},
+    {"nixos", "NixOS", "nixos"},
+    {"systemd", "systemd-boot", "systemd-boot"},
+    {"refind", "rEFInd", "refind"},
+    {"grub", "Linux", "linux"}};
 
 static const char *loader_candidates[] = {
     "shimx64.efi",
@@ -43,15 +42,13 @@ static const char *loader_candidates[] = {
     "grubx64.efi",
     "systemd-bootx64.efi",
     "refind_x64.efi",
-    "Boot\\bootmgfw.efi"
-};
+    "Boot\\bootmgfw.efi"};
 
 static const char *skipped_directories[] = {
     "boot",
     "animaboot",
     "linux",
-    "tools"
-};
+    "tools"};
 
 static void to_ascii(char *output, const CHAR16 *name, int capacity)
 {

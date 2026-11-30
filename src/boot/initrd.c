@@ -6,8 +6,8 @@
 #include "lib/memory.h"
 
 typedef struct InitrdLoadFile2 {
-    EFI_STATUS (EFIAPI *LoadFile)(struct InitrdLoadFile2 *self, EFI_DEVICE_PATH *path,
-                                  BOOLEAN boot_policy, UINTN *size, VOID *buffer);
+    EFI_STATUS(EFIAPI *LoadFile)(struct InitrdLoadFile2 *self, EFI_DEVICE_PATH *path,
+                                 BOOLEAN boot_policy, UINTN *size, VOID *buffer);
 } InitrdLoadFile2;
 
 typedef struct {
@@ -16,12 +16,10 @@ typedef struct {
 } __attribute__((packed)) InitrdDevicePath;
 
 static EFI_GUID load_file2_guid = {
-    0x4006c0c1, 0xfcb3, 0x403e, { 0x99, 0x6d, 0x4a, 0x6c, 0x87, 0x24, 0xe0, 0x6d }
-};
+    0x4006c0c1, 0xfcb3, 0x403e, {0x99, 0x6d, 0x4a, 0x6c, 0x87, 0x24, 0xe0, 0x6d}};
 
 static EFI_GUID linux_initrd_media_guid = {
-    0x5568e427, 0x68fc, 0x4f3d, { 0xac, 0x74, 0xca, 0x55, 0x52, 0x31, 0xcc, 0x68 }
-};
+    0x5568e427, 0x68fc, 0x4f3d, {0xac, 0x74, 0xca, 0x55, 0x52, 0x31, 0xcc, 0x68}};
 
 static void *initrd_data;
 static UINTN initrd_size;
@@ -49,7 +47,7 @@ static EFI_STATUS EFIAPI initrd_load_file(InitrdLoadFile2 *self, EFI_DEVICE_PATH
     return EFI_SUCCESS;
 }
 
-static InitrdLoadFile2 initrd_protocol = { initrd_load_file };
+static InitrdLoadFile2 initrd_protocol = {initrd_load_file};
 
 static void build_device_path(void)
 {

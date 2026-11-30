@@ -178,32 +178,32 @@ static int build_hints(HintItem *items, const Entry *entry, const ThemeFrame *fr
     }
 
     if (frame->list > 0.5f) {
-        items[count++] = (HintItem){ HINT_ARROWS, NULL, UI_ARROWS_VERTICAL };
-        items[count++] = (HintItem){ HINT_LABEL, "Choose", UI_ARROWS_VERTICAL };
-        items[count++] = (HintItem){ HINT_KEY, "Enter", UI_ARROWS_VERTICAL };
-        items[count++] = (HintItem){ HINT_LABEL, "Boot", UI_ARROWS_VERTICAL };
-        items[count++] = (HintItem){ HINT_KEY, "Esc", UI_ARROWS_VERTICAL };
-        items[count++] = (HintItem){ HINT_LABEL, "Back", UI_ARROWS_VERTICAL };
+        items[count++] = (HintItem){HINT_ARROWS, NULL, UI_ARROWS_VERTICAL};
+        items[count++] = (HintItem){HINT_LABEL, "Choose", UI_ARROWS_VERTICAL};
+        items[count++] = (HintItem){HINT_KEY, "Enter", UI_ARROWS_VERTICAL};
+        items[count++] = (HintItem){HINT_LABEL, "Boot", UI_ARROWS_VERTICAL};
+        items[count++] = (HintItem){HINT_KEY, "Esc", UI_ARROWS_VERTICAL};
+        items[count++] = (HintItem){HINT_LABEL, "Back", UI_ARROWS_VERTICAL};
         if (frame->can_edit) {
-            items[count++] = (HintItem){ HINT_KEY, "E", UI_ARROWS_VERTICAL };
-            items[count++] = (HintItem){ HINT_LABEL, "Edit", UI_ARROWS_VERTICAL };
+            items[count++] = (HintItem){HINT_KEY, "E", UI_ARROWS_VERTICAL};
+            items[count++] = (HintItem){HINT_LABEL, "Edit", UI_ARROWS_VERTICAL};
         }
         return count;
     }
 
-    items[count++] = (HintItem){ HINT_KEY, "Enter", move };
-    items[count++] = (HintItem){ HINT_LABEL, entry_action_label(entry), move };
-    items[count++] = (HintItem){ HINT_ARROWS, NULL, move };
-    items[count++] = (HintItem){ HINT_LABEL, "Switch", move };
+    items[count++] = (HintItem){HINT_KEY, "Enter", move};
+    items[count++] = (HintItem){HINT_LABEL, entry_action_label(entry), move};
+    items[count++] = (HintItem){HINT_ARROWS, NULL, move};
+    items[count++] = (HintItem){HINT_LABEL, "Switch", move};
 
     if (entry_has_kernels(entry)) {
-        items[count++] = (HintItem){ HINT_ARROWS, NULL, options };
-        items[count++] = (HintItem){ HINT_LABEL, "Options", options };
+        items[count++] = (HintItem){HINT_ARROWS, NULL, options};
+        items[count++] = (HintItem){HINT_LABEL, "Options", options};
     }
 
     if (frame->can_edit) {
-        items[count++] = (HintItem){ HINT_KEY, "E", move };
-        items[count++] = (HintItem){ HINT_LABEL, "Edit", move };
+        items[count++] = (HintItem){HINT_KEY, "E", move};
+        items[count++] = (HintItem){HINT_LABEL, "Edit", move};
     }
 
     return count;

@@ -29,8 +29,7 @@ static const Theme *const themes[] = {
     &dial_theme,
     &hud_theme,
     &departures_theme,
-    &gallery_theme
-};
+    &gallery_theme};
 
 const Theme *theme_registry_find(const char *name)
 {

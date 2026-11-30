@@ -3,7 +3,7 @@
 #include "lib/str.h"
 
 #define EDITORIAL_NAMES 3
-#define EDITORIAL_ROW   74.0f
+#define EDITORIAL_ROW 74.0f
 
 typedef struct {
     UINT32 paper;
@@ -11,8 +11,8 @@ typedef struct {
     UINT32 red;
 } EditorialPalette;
 
-static const EditorialPalette editorial_light = { 0xefe9dd, 0x141210, 0xe63b2e };
-static const EditorialPalette editorial_dark = { 0x15130f, 0xebe3d2, 0xff5a45 };
+static const EditorialPalette editorial_light = {0xefe9dd, 0x141210, 0xe63b2e};
+static const EditorialPalette editorial_dark = {0x15130f, 0xebe3d2, 0xff5a45};
 
 typedef struct {
     const EditorialPalette *palette;
@@ -205,7 +205,7 @@ static void editorial_render(const ThemeContext *context, const ThemeFrame *fram
 {
     Image *screen = context->screen;
     KitFade fade = kit_fade(frame);
-    UiHintStyle hints = { &editorial.hint, editorial.palette->ink, 0 };
+    UiHintStyle hints = {&editorial.hint, editorial.palette->ink, 0};
     const Entry *entry = &context->entries[frame->selected];
     float width = kit_hints_width(&hints, entry, frame, 1);
 
@@ -225,12 +225,10 @@ static void editorial_render(const ThemeContext *context, const ThemeFrame *fram
 }
 
 static const EditColors editorial_edit = {
-    0xefe9dd, 0xefe9dd, 0xe63b2e, 0x141210, 0x6e665a, EDIT_FRAME_RULES
-};
+    0xefe9dd, 0xefe9dd, 0xe63b2e, 0x141210, 0x6e665a, EDIT_FRAME_RULES};
 
 static const EditColors editorial_dark_edit = {
-    0x15130f, 0x15130f, 0xff5a45, 0xebe3d2, 0x9a9284, EDIT_FRAME_RULES
-};
+    0x15130f, 0x15130f, 0xff5a45, 0xebe3d2, 0x9a9284, EDIT_FRAME_RULES};
 
 const Theme editorial_theme = {
     .name = "editorial",
@@ -239,8 +237,7 @@ const Theme editorial_theme = {
     .down_opens_list = 0,
     .edit = &editorial_edit,
     .load = editorial_load,
-    .render = editorial_render
-};
+    .render = editorial_render};
 
 const Theme editorial_dark_theme = {
     .name = "editorial-dark",
@@ -249,5 +246,4 @@ const Theme editorial_dark_theme = {
     .down_opens_list = 0,
     .edit = &editorial_dark_edit,
     .load = editorial_dark_load,
-    .render = editorial_render
-};
+    .render = editorial_render};

@@ -2,12 +2,12 @@
 #include "animaboot/gfx/draw.h"
 #include "animaboot/widgets.h"
 
-#define BUTTON_BORDER         2.5f
-#define BUTTON_ICON_OFFSET    0.45f
-#define BUTTON_ICON_SIZE      0.32f
-#define BUTTON_ICON_SPAN      1.45f
-#define BUTTON_PADDING        0.03f
-#define BUTTON_ICON_GAP       0.016f
+#define BUTTON_BORDER 2.5f
+#define BUTTON_ICON_OFFSET 0.45f
+#define BUTTON_ICON_SIZE 0.32f
+#define BUTTON_ICON_SPAN 1.45f
+#define BUTTON_PADDING 0.03f
+#define BUTTON_ICON_GAP 0.016f
 #define BUTTON_BASELINE_SHIFT 0.38f
 
 void ui_play_icon(Image *screen, int x, int center_y, int size, UINT32 color, int alpha)
@@ -55,7 +55,7 @@ static float draw_button_icon(Image *screen, const UiButton *button, int active,
     ui_play_icon(screen, icon_x, center_y, size, button->fill_color, alpha * idle / 256);
 
     return button->x + button->height * BUTTON_ICON_OFFSET + size
-         + screen->height * BUTTON_ICON_GAP;
+           + screen->height * BUTTON_ICON_GAP;
 }
 
 float ui_button_draw(Image *screen, Face *face, const UiButton *button, int alpha)

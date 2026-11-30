@@ -4,9 +4,9 @@
 #include "efi/fs.h"
 #include "lib/str.h"
 
-#define GRADIENT_TOP_SHADE    150
+#define GRADIENT_TOP_SHADE 150
 #define GRADIENT_BOTTOM_SHADE 30
-#define SPARE_ACCENT          0x8a90a8
+#define SPARE_ACCENT 0x8a90a8
 
 static void load_font(Font *font, const char *name)
 {

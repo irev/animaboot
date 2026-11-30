@@ -6,7 +6,7 @@
 #include "lib/str.h"
 
 #define LOADER_PATH_MAX 256
-#define EFI_DIR_PREFIX  "\\EFI\\"
+#define EFI_DIR_PREFIX "\\EFI\\"
 
 static const UINT32 accent_palette[] = {
     0xe95420,
@@ -15,14 +15,12 @@ static const UINT32 accent_palette[] = {
     0x2a9d8f,
     0xc0392b,
     0x7b5ea7,
-    0xd4a017
-};
+    0xd4a017};
 
 static const char *action_entries[] = {
     "Firmware | @firmware | logos/settings.png | backgrounds/settings.jpg | | #8a90a8",
     "Restart | @reboot | logos/restart.png | backgrounds/restart.jpg | | #2a9d8f",
-    "Power Off | @shutdown | logos/power.png | backgrounds/power.jpg | | #c0392b"
-};
+    "Power Off | @shutdown | logos/power.png | backgrounds/power.jpg | | #c0392b"};
 
 static const char *optional_field(char **fields, int field_count, int index)
 {

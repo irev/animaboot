@@ -9,8 +9,7 @@
 #define LOADER_ENTRY_MAX 192
 
 static EFI_GUID systemd_loader_guid = {
-    0x4a67b082, 0x0a4c, 0x41cf, { 0xb6, 0xc7, 0x44, 0x0b, 0x29, 0xbb, 0x8c, 0x4f }
-};
+    0x4a67b082, 0x0a4c, 0x41cf, {0xb6, 0xc7, 0x44, 0x0b, 0x29, 0xbb, 0x8c, 0x4f}};
 
 /* Skips the write when the file already says so, which is every normal boot. */
 static int choice_is_stored(const char *file_name, const char *grub_command)
@@ -59,8 +58,8 @@ static EFI_STATUS write_systemd_boot_choice(const Entry *entry, int kernel)
     CHAR16 value[LOADER_ENTRY_MAX];
     const char *id;
     UINT32 attributes = EFI_VARIABLE_NON_VOLATILE
-                      | EFI_VARIABLE_BOOTSERVICE_ACCESS
-                      | EFI_VARIABLE_RUNTIME_ACCESS;
+                        | EFI_VARIABLE_BOOTSERVICE_ACCESS
+                        | EFI_VARIABLE_RUNTIME_ACCESS;
     int length = 0;
 
     if (kernel < 0) {

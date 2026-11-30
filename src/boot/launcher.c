@@ -34,7 +34,7 @@ static int kernel_choice(int kernel)
 int launcher_boots_direct(const Entry *entry, int kernel)
 {
     return entry->action == ENTRY_ACTION_EFI && entry_has_kernels(entry)
-        && linux_can_boot_direct(&entry->kernels[kernel_choice(kernel)]);
+           && linux_can_boot_direct(&entry->kernels[kernel_choice(kernel)]);
 }
 
 static LaunchError launch_error(EFI_STATUS status)

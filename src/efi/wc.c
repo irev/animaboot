@@ -5,31 +5,31 @@
 
 #include "lib/memory.h"
 
-#define MSR_PAT       0x277
-#define PAT_TYPE_WC   0x01ULL
+#define MSR_PAT 0x277
+#define PAT_TYPE_WC 0x01ULL
 #define CPUID_PAT_BIT (1u << 16)
 
-#define CR0_WP   (1ULL << 16)
-#define CR4_PGE  (1ULL << 7)
+#define CR0_WP (1ULL << 16)
+#define CR4_PGE (1ULL << 7)
 #define CR4_LA57 (1ULL << 12)
-#define CR4_CET  (1ULL << 23)
+#define CR4_CET (1ULL << 23)
 
-#define PTE_PRESENT   (1ULL << 0)
-#define PTE_WRITE     (1ULL << 1)
-#define PTE_USER      (1ULL << 2)
-#define PTE_PWT       (1ULL << 3)
-#define PTE_PCD       (1ULL << 4)
-#define PTE_LARGE     (1ULL << 7)
+#define PTE_PRESENT (1ULL << 0)
+#define PTE_WRITE (1ULL << 1)
+#define PTE_USER (1ULL << 2)
+#define PTE_PWT (1ULL << 3)
+#define PTE_PCD (1ULL << 4)
+#define PTE_LARGE (1ULL << 7)
 #define PTE_PAT_SMALL (1ULL << 7)
 #define PTE_PAT_LARGE (1ULL << 12)
-#define PTE_NX        (1ULL << 63)
-#define PTE_ADDRESS   0x000ffffffffff000ULL
+#define PTE_NX (1ULL << 63)
+#define PTE_ADDRESS 0x000ffffffffff000ULL
 
-#define PAGE_SIZE     4096ULL
+#define PAGE_SIZE 4096ULL
 #define TABLE_ENTRIES 512
-#define TOP_LEVEL     4
-#define SPARE_TABLES  8
-#define MAX_CHANGES   (4096 + 64)
+#define TOP_LEVEL 4
+#define SPARE_TABLES 8
+#define MAX_CHANGES (4096 + 64)
 
 typedef struct {
     volatile UINT64 *entry;
@@ -348,7 +348,7 @@ static void restore_pat(void)
 /* Runs with interrupts off and page table write protection lifted. */
 static int apply_locked(void)
 {
-    UINT8 used[8] = { 0 };
+    UINT8 used[8] = {0};
     UINT64 cr3 = read_cr3();
     UINT64 *top = table_of(cr3);
     int reprogram = 0;

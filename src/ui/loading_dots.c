@@ -2,10 +2,10 @@
 #include "animaboot/gfx/draw.h"
 #include "animaboot/widgets.h"
 
-#define DOT_COUNT     3
-#define DOT_STEP_MS   260.0f
-#define DOT_RADIUS    0.0068f
-#define DOT_SPACING   0.028f
+#define DOT_COUNT 3
+#define DOT_STEP_MS 260.0f
+#define DOT_RADIUS 0.0068f
+#define DOT_SPACING 0.028f
 #define DOT_DIM_ALPHA 110
 
 void ui_loading_dots(Image *screen, float center_x, float center_y, float now,

@@ -4,7 +4,7 @@
 #include "boot/secure_boot.h"
 
 typedef struct {
-    EFI_STATUS (__attribute__((sysv_abi)) *verify)(void *buffer, UINT32 size);
+    EFI_STATUS(__attribute__((sysv_abi)) * verify)(void *buffer, UINT32 size);
     void *hash;
     void *context;
 } ShimLock;
@@ -12,11 +12,11 @@ typedef struct {
 typedef struct SecurityArch SecurityArch;
 typedef struct Security2Arch Security2Arch;
 
-typedef EFI_STATUS (EFIAPI *SecurityAuthenticate)(const SecurityArch *self, UINT32 status,
-                                                  const EFI_DEVICE_PATH *file);
-typedef EFI_STATUS (EFIAPI *Security2Authenticate)(const Security2Arch *self,
-                                                   const EFI_DEVICE_PATH *file, void *buffer,
-                                                   UINTN size, BOOLEAN boot_policy);
+typedef EFI_STATUS(EFIAPI *SecurityAuthenticate)(const SecurityArch *self, UINT32 status,
+                                                 const EFI_DEVICE_PATH *file);
+typedef EFI_STATUS(EFIAPI *Security2Authenticate)(const Security2Arch *self,
+                                                  const EFI_DEVICE_PATH *file, void *buffer,
+                                                  UINTN size, BOOLEAN boot_policy);
 
 struct SecurityArch {
     SecurityAuthenticate authenticate;
@@ -27,16 +27,13 @@ struct Security2Arch {
 };
 
 static EFI_GUID shim_lock_guid = {
-    0x605dab50, 0xe046, 0x4300, { 0xab, 0xb6, 0x3d, 0xd8, 0x10, 0xdd, 0x8b, 0x23 }
-};
+    0x605dab50, 0xe046, 0x4300, {0xab, 0xb6, 0x3d, 0xd8, 0x10, 0xdd, 0x8b, 0x23}};
 
 static EFI_GUID security_guid = {
-    0xa46423e3, 0x4617, 0x49f1, { 0xb9, 0xff, 0xd1, 0xbf, 0xa9, 0x11, 0x58, 0x39 }
-};
+    0xa46423e3, 0x4617, 0x49f1, {0xb9, 0xff, 0xd1, 0xbf, 0xa9, 0x11, 0x58, 0x39}};
 
 static EFI_GUID security2_guid = {
-    0x94ab2f58, 0x1438, 0x4ef1, { 0x91, 0x52, 0x18, 0x94, 0x1a, 0x3a, 0x0e, 0x68 }
-};
+    0x94ab2f58, 0x1438, 0x4ef1, {0x91, 0x52, 0x18, 0x94, 0x1a, 0x3a, 0x0e, 0x68}};
 
 static ShimLock *shim_lock;
 

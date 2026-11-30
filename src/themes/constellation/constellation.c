@@ -1,10 +1,10 @@
 #include "animaboot/theme_kit.h"
 
-#define STAR_BLUE    0x9db7ff
-#define STAR_PALE    0xc7d2ff
-#define STAR_TEXT    0xeef1ff
-#define STAR_LINE    0xc7d2ff
-#define STAR_TITLES  3
+#define STAR_BLUE 0x9db7ff
+#define STAR_PALE 0xc7d2ff
+#define STAR_TEXT 0xeef1ff
+#define STAR_LINE 0xc7d2ff
+#define STAR_TITLES 3
 #define STAR_HEIGHTS 7
 
 typedef struct {
@@ -23,7 +23,7 @@ typedef struct {
 
 static ConstellationTheme constellation;
 
-static const float star_heights[STAR_HEIGHTS] = { 440, 300, 200, 340, 170, 380, 250 };
+static const float star_heights[STAR_HEIGHTS] = {440, 300, 200, 340, 170, 380, 250};
 
 static Point star_position(const Image *screen, int index, int count)
 {
@@ -154,7 +154,7 @@ static void constellation_render(const ThemeContext *context, const ThemeFrame *
 {
     Image *screen = context->screen;
     KitFade fade = kit_fade(frame);
-    UiHintStyle hints = { &constellation.hint, STAR_PALE, 0 };
+    UiHintStyle hints = {&constellation.hint, STAR_PALE, 0};
     const Entry *entry = &context->entries[frame->selected];
     float width = kit_hints_width(&hints, entry, frame, 0);
     UiClock clock;
@@ -182,7 +182,7 @@ static void constellation_render(const ThemeContext *context, const ThemeFrame *
     kit_intro_blackout(screen, frame);
 }
 
-static const EditColors constellation_edit = { 0x12133a, 0x0a0b26, 0x9db7ff, 0xeef1ff, 0x9ea6d6, EDIT_FRAME_CARD };
+static const EditColors constellation_edit = {0x12133a, 0x0a0b26, 0x9db7ff, 0xeef1ff, 0x9ea6d6, EDIT_FRAME_CARD};
 
 const Theme constellation_theme = {
     .name = "constellation",
@@ -191,5 +191,4 @@ const Theme constellation_theme = {
     .down_opens_list = 1,
     .edit = &constellation_edit,
     .load = constellation_load,
-    .render = constellation_render
-};
+    .render = constellation_render};

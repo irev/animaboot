@@ -77,7 +77,7 @@ void clock_update(Clock *clock, float now)
 int clock_parse_offset(const char *text)
 {
     int sign = 1;
-    int digits[4] = { 0 };
+    int digits[4] = {0};
     int i;
 
     if (*text == '-') {

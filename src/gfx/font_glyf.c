@@ -3,25 +3,25 @@
 
 #define GLYPH_HEADER_SIZE 10
 
-#define POINT_ON_CURVE   0x01
-#define POINT_X_SHORT    0x02
-#define POINT_Y_SHORT    0x04
-#define POINT_REPEAT     0x08
-#define POINT_X_SAME     0x10
-#define POINT_Y_SAME     0x20
+#define POINT_ON_CURVE 0x01
+#define POINT_X_SHORT 0x02
+#define POINT_Y_SHORT 0x04
+#define POINT_REPEAT 0x08
+#define POINT_X_SAME 0x10
+#define POINT_Y_SAME 0x20
 
-#define PART_WORD_ARGS   0x0001
-#define PART_XY_VALUES   0x0002
-#define PART_SCALE       0x0008
-#define PART_MORE        0x0020
-#define PART_XY_SCALE    0x0040
-#define PART_TWO_BY_TWO  0x0080
+#define PART_WORD_ARGS 0x0001
+#define PART_XY_VALUES 0x0002
+#define PART_SCALE 0x0008
+#define PART_MORE 0x0020
+#define PART_XY_SCALE 0x0040
+#define PART_TWO_BY_TWO 0x0080
 
 /* The deepest nesting of composite glyphs stb_truetype is asked to follow. */
-#define MAX_NESTING      8
+#define MAX_NESTING 8
 
-#define HEIGHT_UNKNOWN   0
-#define HEIGHT_VISITING  0xff
+#define HEIGHT_UNKNOWN 0
+#define HEIGHT_VISITING 0xff
 
 typedef struct {
     const FontTable *loca;
@@ -105,7 +105,7 @@ static int check_simple(const unsigned char *glyph, UINT32 length, UINT32 contou
             }
 
             coordinates += coordinate_size(flags, POINT_X_SHORT, POINT_X_SAME)
-                         + coordinate_size(flags, POINT_Y_SHORT, POINT_Y_SAME);
+                           + coordinate_size(flags, POINT_Y_SHORT, POINT_Y_SAME);
         }
     }
 

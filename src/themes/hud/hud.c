@@ -3,10 +3,10 @@
 #include "lib/math.h"
 #include "lib/str.h"
 
-#define HUD_LIME    0xc6ff00
-#define HUD_PALE    0xe9ffb0
-#define HUD_GRID    40.0f
-#define HUD_NAMES   3
+#define HUD_LIME 0xc6ff00
+#define HUD_PALE 0xe9ffb0
+#define HUD_GRID 40.0f
+#define HUD_NAMES 3
 
 typedef struct {
     Face readout;
@@ -231,7 +231,7 @@ static void hud_render(const ThemeContext *context, const ThemeFrame *frame)
 {
     Image *screen = context->screen;
     KitFade fade = kit_fade(frame);
-    UiHintStyle hints = { &hud.hint, HUD_LIME, 0 };
+    UiHintStyle hints = {&hud.hint, HUD_LIME, 0};
     char clock[24];
 
     kit_draw_backdrop(screen, &hud.backdrop);
@@ -253,7 +253,7 @@ static void hud_render(const ThemeContext *context, const ThemeFrame *frame)
     kit_intro_blackout(screen, frame);
 }
 
-static const EditColors hud_edit = { 0x070c04, 0x030602, 0xc6ff00, 0xe9ffb0, 0x8fae3a, EDIT_FRAME_BRACKETS };
+static const EditColors hud_edit = {0x070c04, 0x030602, 0xc6ff00, 0xe9ffb0, 0x8fae3a, EDIT_FRAME_BRACKETS};
 
 const Theme hud_theme = {
     .name = "hud",
@@ -262,5 +262,4 @@ const Theme hud_theme = {
     .down_opens_list = 0,
     .edit = &hud_edit,
     .load = hud_load,
-    .render = hud_render
-};
+    .render = hud_render};

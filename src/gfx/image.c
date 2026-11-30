@@ -62,9 +62,9 @@ int image_decode(Image *image, const void *data, int size)
         unsigned char *source = rgba + i * 4;
 
         image->pixels[i] = ((UINT32)source[3] << 24)
-                         | ((UINT32)source[0] << 16)
-                         | ((UINT32)source[1] << 8)
-                         | source[2];
+                           | ((UINT32)source[0] << 16)
+                           | ((UINT32)source[1] << 8)
+                           | source[2];
     }
 
     stbi_image_free(rgba);

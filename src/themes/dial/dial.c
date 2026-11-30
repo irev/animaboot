@@ -2,13 +2,13 @@
 
 #include "lib/math.h"
 
-#define DIAL_COPPER  0xe08e6d
-#define DIAL_BLUSH   0xf3c9b4
-#define DIAL_IVORY   0xf6ece4
-#define DIAL_SOFT    0xe6d8cf
-#define DIAL_FACE    0x0b211b
-#define DIAL_TITLES  3
-#define DIAL_TICKS   60
+#define DIAL_COPPER 0xe08e6d
+#define DIAL_BLUSH 0xf3c9b4
+#define DIAL_IVORY 0xf6ece4
+#define DIAL_SOFT 0xe6d8cf
+#define DIAL_FACE 0x0b211b
+#define DIAL_TITLES 3
+#define DIAL_TICKS 60
 
 typedef struct {
     Face titles[DIAL_TITLES];
@@ -210,7 +210,7 @@ static void dial_render(const ThemeContext *context, const ThemeFrame *frame)
 {
     Image *screen = context->screen;
     KitFade fade = kit_fade(frame);
-    UiHintStyle hints = { &dial.hint, DIAL_SOFT, 0 };
+    UiHintStyle hints = {&dial.hint, DIAL_SOFT, 0};
     UiClock clock;
 
     kit_draw_backdrop(screen, &dial.backdrop);
@@ -237,7 +237,7 @@ static void dial_render(const ThemeContext *context, const ThemeFrame *frame)
     kit_intro_blackout(screen, frame);
 }
 
-static const EditColors dial_edit = { 0x0f2a22, 0x081a15, 0xe08e6d, 0xf6ece4, 0xb7a89e, EDIT_FRAME_CARD };
+static const EditColors dial_edit = {0x0f2a22, 0x081a15, 0xe08e6d, 0xf6ece4, 0xb7a89e, EDIT_FRAME_CARD};
 
 const Theme dial_theme = {
     .name = "dial",
@@ -246,5 +246,4 @@ const Theme dial_theme = {
     .down_opens_list = 1,
     .edit = &dial_edit,
     .load = dial_load,
-    .render = dial_render
-};
+    .render = dial_render};

@@ -1,17 +1,17 @@
 #include "gfx/font_table.h"
 
-#define CMAP_HEADER_SIZE   4
-#define CMAP_RECORD_SIZE   8
-#define PLATFORM_UNICODE   0
+#define CMAP_HEADER_SIZE 4
+#define CMAP_RECORD_SIZE 8
+#define PLATFORM_UNICODE 0
 #define PLATFORM_MICROSOFT 3
-#define MS_UNICODE_BMP     1
-#define MS_UNICODE_FULL    10
+#define MS_UNICODE_BMP 1
+#define MS_UNICODE_FULL 10
 
-#define FORMAT0_SIZE       6
-#define FORMAT4_HEADER     16
-#define FORMAT6_HEADER     10
-#define FORMAT12_HEADER    16
-#define FORMAT12_GROUP     12
+#define FORMAT0_SIZE 6
+#define FORMAT4_HEADER 16
+#define FORMAT6_HEADER 10
+#define FORMAT12_HEADER 16
+#define FORMAT12_GROUP 12
 
 static int stb_uses_record(UINT32 platform, UINT32 encoding)
 {
@@ -20,7 +20,7 @@ static int stb_uses_record(UINT32 platform, UINT32 encoding)
     }
 
     return platform == PLATFORM_MICROSOFT
-        && (encoding == MS_UNICODE_BMP || encoding == MS_UNICODE_FULL);
+           && (encoding == MS_UNICODE_BMP || encoding == MS_UNICODE_FULL);
 }
 
 /*
@@ -117,7 +117,7 @@ static int check_format6(const unsigned char *subtable, UINT32 available)
 
     length = font_read16(subtable + 2);
     return length <= available && length >= FORMAT6_HEADER
-        && FORMAT6_HEADER + 2 * font_read16(subtable + 8) <= length;
+           && FORMAT6_HEADER + 2 * font_read16(subtable + 8) <= length;
 }
 
 static int check_format12(const unsigned char *subtable, UINT32 available)
@@ -130,7 +130,7 @@ static int check_format12(const unsigned char *subtable, UINT32 available)
 
     length = font_read32(subtable + 4);
     return length <= available
-        && FORMAT12_HEADER + (UINT64)FORMAT12_GROUP * font_read32(subtable + 12) <= length;
+           && FORMAT12_HEADER + (UINT64)FORMAT12_GROUP * font_read32(subtable + 12) <= length;
 }
 
 static int check_format0(const unsigned char *subtable, UINT32 available)

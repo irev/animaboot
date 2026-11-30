@@ -1,12 +1,12 @@
 #include "animaboot/theme_kit.h"
 
-#define GLASS_ICE      0x5ee0d4
-#define GLASS_INK      0x06202a
-#define GLASS_TEXT     0xf0fcff
-#define GLASS_SOFT     0xc8ebf5
-#define GLASS_TINT     0xdcf5ff
+#define GLASS_ICE 0x5ee0d4
+#define GLASS_INK 0x06202a
+#define GLASS_TEXT 0xf0fcff
+#define GLASS_SOFT 0xc8ebf5
+#define GLASS_TINT 0xdcf5ff
 #define GLASS_ROW_SIZE 84.0f
-#define GLASS_TITLES   3
+#define GLASS_TITLES 3
 
 typedef struct {
     Face label;
@@ -227,7 +227,7 @@ static void glass_render(const ThemeContext *context, const ThemeFrame *frame)
 {
     Image *screen = context->screen;
     KitFade fade = kit_fade(frame);
-    UiHintStyle hints = { &glass.hint, GLASS_SOFT, 0 };
+    UiHintStyle hints = {&glass.hint, GLASS_SOFT, 0};
     UiClock clock;
 
     kit_draw_backdrop(screen, &glass.backdrop);
@@ -255,7 +255,7 @@ static void glass_render(const ThemeContext *context, const ThemeFrame *frame)
     kit_intro_blackout(screen, frame);
 }
 
-static const EditColors glass_edit = { 0x0a2633, 0x061a23, 0x5ee0d4, 0xf0fcff, 0x9cc7d3, EDIT_FRAME_CARD };
+static const EditColors glass_edit = {0x0a2633, 0x061a23, 0x5ee0d4, 0xf0fcff, 0x9cc7d3, EDIT_FRAME_CARD};
 
 const Theme glass_sidebar_theme = {
     .name = "glass-sidebar",
@@ -264,5 +264,4 @@ const Theme glass_sidebar_theme = {
     .down_opens_list = 0,
     .edit = &glass_edit,
     .load = glass_load,
-    .render = glass_render
-};
+    .render = glass_render};

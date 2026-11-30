@@ -3,7 +3,7 @@
 #include "lib/memory.h"
 
 #define DEFLATE_BLOCK_MAX 65535
-#define ADLER_MOD         65521
+#define ADLER_MOD 65521
 
 static UINT32 crc_table[256];
 static int crc_ready;
@@ -129,7 +129,7 @@ static UINT8 *put_zlib(UINT8 *out, const UINT8 *raw, UINTN size)
 
 void *png_encode(const UINT32 *pixels, int width, int height, int with_alpha, UINTN *size)
 {
-    static const UINT8 signature[8] = { 0x89, 'P', 'N', 'G', '\r', '\n', 0x1a, '\n' };
+    static const UINT8 signature[8] = {0x89, 'P', 'N', 'G', '\r', '\n', 0x1a, '\n'};
     int channels = with_alpha ? 4 : 3;
     UINTN raw_size = (UINTN)height * (1 + (UINTN)width * channels);
     UINTN blocks = raw_size / DEFLATE_BLOCK_MAX + 1;

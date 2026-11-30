@@ -163,7 +163,7 @@ static void draw_entry(const ThemeContext *context, const ThemeFrame *frame, int
 
 static void draw_hints(const ThemeContext *context, const ThemeFrame *frame, int alpha)
 {
-    UiHintStyle hints = { &faces.hint, 0xe8e4ee, 1 };
+    UiHintStyle hints = {&faces.hint, 0xe8e4ee, 1};
 
     kit_hints_center(context->screen, &hints, (int)(context->screen->height * 0.955f),
                      &context->entries[frame->selected], frame, 0, alpha * 200 / 256);
@@ -216,12 +216,11 @@ static void minimal_render(const ThemeContext *context, const ThemeFrame *frame)
     }
 }
 
-static const EditColors minimal_edit = { 0x1b1a20, 0x111014, UI_ENTRY_ACCENT, 0xffffff, 0xb3b0ba, EDIT_FRAME_CARD };
+static const EditColors minimal_edit = {0x1b1a20, 0x111014, UI_ENTRY_ACCENT, 0xffffff, 0xb3b0ba, EDIT_FRAME_CARD};
 
 const Theme minimal_theme = {
     .name = "minimal",
     .list_rows = MINIMAL_LIST_ROWS,
     .edit = &minimal_edit,
     .load = minimal_load,
-    .render = minimal_render
-};
+    .render = minimal_render};

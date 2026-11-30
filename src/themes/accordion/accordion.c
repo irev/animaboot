@@ -1,15 +1,15 @@
 #include "themes/accordion/accordion.h"
 
-#define INTRO_STAGGER_MS     90.0f
+#define INTRO_STAGGER_MS 90.0f
 #define PANEL_INTRO_DELAY_MS 250.0f
-#define BACKGROUND_FOCUS_X   0.734f
-#define BACKGROUND_PARALLAX  0.72f
-#define BACKGROUND_DROP      0.35f
-#define DIVIDER_ALPHA        36
-#define ACCENT_BAR_HEIGHT    0.007f
-#define CLOCK_MARGIN         0.065f
-#define CLOCK_BASELINE       0.0926f
-#define CLOCK_GAP            0.008f
+#define BACKGROUND_FOCUS_X 0.734f
+#define BACKGROUND_PARALLAX 0.72f
+#define BACKGROUND_DROP 0.35f
+#define DIVIDER_ALPHA 36
+#define ACCENT_BAR_HEIGHT 0.007f
+#define CLOCK_MARGIN 0.065f
+#define CLOCK_BASELINE 0.0926f
+#define CLOCK_GAP 0.008f
 
 AccordionFaces accordion_faces;
 
@@ -160,12 +160,11 @@ static void accordion_render(const ThemeContext *context, const ThemeFrame *fram
     draw_intro_fade(context, frame);
 }
 
-static const EditColors accordion_edit = { 0x1d1420, 0x120c15, UI_ENTRY_ACCENT, 0xffffff, 0xb9a9bf, EDIT_FRAME_CARD };
+static const EditColors accordion_edit = {0x1d1420, 0x120c15, UI_ENTRY_ACCENT, 0xffffff, 0xb9a9bf, EDIT_FRAME_CARD};
 
 const Theme accordion_theme = {
     .name = "accordion",
     .list_rows = ACCORDION_LIST_ROWS,
     .edit = &accordion_edit,
     .load = accordion_load,
-    .render = accordion_render
-};
+    .render = accordion_render};
