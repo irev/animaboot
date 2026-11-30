@@ -19,7 +19,7 @@ set -uo pipefail
 
 LIB_DIR="${ANIMABOOT_LIB_DIR:-/usr/local/lib/animaboot}"
 TIMEOUT_MAX=999
-THEMES="accordion minimal glass-sidebar editorial editorial-dark cinema honeycomb constellation picker-wheel dial hud departures gallery pulse"
+THEMES="accordion minimal glass-sidebar editorial editorial-dark cinema honeycomb constellation picker-wheel dial hud departures gallery pulse cyber"
 ACTIONS=()
 
 usage() {

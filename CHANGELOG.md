@@ -9,6 +9,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- **Cyber** theme — a cyberpunk / ROG console: a neon perspective grid and
+  scanlines, the selected OS inside a double hexagon with rotating arcs, its
+  name rendered with a chromatic glitch. ROG red neon, cyan HUD chrome.
 - **Pulse** theme — AnimaBoot's signature look: a centered layout with a soft
   halo and accent ring that breathe behind the selected entry's logo on a slow
   sine, tinted with the entry's own accent colour. Set as the default theme.
