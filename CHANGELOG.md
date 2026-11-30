@@ -7,8 +7,24 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.1.0] - 2026-12-01
+
+Four new themes — **Cyberpunk HUD**, **Console**, **Cyber**, and **Pulse** —
+with **Cyberpunk HUD** (Clean Futuristic Sci-Fi Glassmorphism) as the new
+default theme, plus a matching rEFInd Cyberpunk HUD theme generator for all 26
+OS entries in `assets/distros.conf`.
+
 ### Added
 
+- **Cyberpunk HUD** theme (`cyberpunk-hud`) — Clean Futuristic Sci-Fi
+  glassmorphism: `#0a0f18` backdrop with soft dual-zone orange/cyan glow,
+  frosted-glass header, telemetry, hint capsules, and OS cards with 1px
+  precision lines and reticle rings. Set as the default theme in
+  `config/animaboot.conf`.
+- **rEFInd Cyberpunk HUD generator** (`scripts/generate-refind-cyberpunk.py`
+  and `themes/refind/cyberpunk-hud/`) — generates `background.png` (1920x1080),
+  `selection_big.png`, `selection_small.png`, `font.png`, and frosted-glass
+  cards for all 26 OSes in `assets/distros.conf`.
 - **Console** theme — a "SYSTEM BOOT MANAGER": a header with a version string
   and a status badge, a circuit backdrop, corner telemetry graphs, and every OS
   as a neon carousel panel with a circuit-decorated logo, kernel line and status
@@ -16,9 +32,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **Cyber** theme — a cyberpunk / ROG console: a neon perspective grid and
   scanlines, the selected OS inside a double hexagon with rotating arcs, its
   name rendered with a chromatic glitch. ROG red neon, cyan HUD chrome.
-- **Pulse** theme — AnimaBoot's signature look: a centered layout with a soft
-  halo and accent ring that breathe behind the selected entry's logo on a slow
-  sine, tinted with the entry's own accent colour. Set as the default theme.
+- **Pulse** theme — a centered layout with a soft halo and accent ring that
+  breathe behind the selected entry's logo on a slow sine, tinted with the
+  entry's own accent colour.
+
+### Changed
+
+- Default theme changed from `pulse` to `cyberpunk-hud` in
+  `config/animaboot.conf`.
+- Updated `README.md` with the Cyberpunk HUD preview and all 17 theme
+  thumbnails.
 
 ## [1.0.0] - 2026-12-01
 
