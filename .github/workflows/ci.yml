@@ -1,0 +1,61 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  build-and-test:
+    name: Build and test
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install build dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y build-essential gnu-efi
+
+      - name: Build animaboot.efi
+        run: make
+
+      - name: Run tests (hooks + unit)
+        run: make test
+
+  qemu-boot:
+    name: Boot the menu in QEMU (dual ESP)
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y build-essential gnu-efi \
+            qemu-system-x86 ovmf mtools dosfstools
+
+      # No KVM on GitHub runners, so boot under TCG. A second disk carries only
+      # \EFI\Microsoft\Boot\bootmgfw.efi, so a rendered menu proves autodetect
+      # reaches loaders on other ESPs. Delay is generous because TCG is slow.
+      - name: Boot dual-ESP menu and screenshot
+        env:
+          SHOT_DELAY: "90"
+        run: tests/qemu/run.sh --no-kvm --dual --screenshot build/qemu/menu.png
+
+      - name: Check the menu rendered
+        run: |
+          test -f build/qemu/menu.png
+          size=$(stat -c%s build/qemu/menu.png)
+          echo "screenshot size: ${size} bytes"
+          # A blank/early frame compresses small; a drawn menu is much larger.
+          test "${size}" -gt 20000
+
+      - name: Upload the menu screenshot
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: qemu-menu-screenshot
+          path: build/qemu/menu.png
+          if-no-files-found: warn
