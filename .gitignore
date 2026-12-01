@@ -7,3 +7,7 @@
 # downloaded stb single-headers (fetched by make)
 /third_party/stb/stb_image.h
 /third_party/stb/stb_truetype.h
+
+# personal Claude Code instructions (private)
+/CLAUDE.local.md
+/.claude/settings.local.json
